@@ -1,69 +1,93 @@
 ---
 import type { Locale } from '../i18n/content';
+import NavIcon from './NavIcon.astro';
+import '../styles/navigation.css';
 interface Props { lang: Locale; path?: string }
 const { lang, path = '' } = Astro.props;
-const labels = lang === 'pt-BR'
-  ? { home:'Home', product:'Produto', developers:'Desenvolvedores', cases:'Casos de estudo', sdk:'SDK', ui:'UI Kit', market:'Sails Market', node:'Sails Node', extension:'Open Extension', docs:'Documentação', devProducts:'Produtos para desenvolvedores', soon:'Em breve', reference:'Plataforma de referência', capability:'Modelo de capacidades', docsTools:'Documentação e WebMCP', source:'Fonte canônica', safety:'Safety Center', start:'Começar', open:'Abrir navegação', close:'Fechar navegação', nav:'Navegação principal', languages:'Seletor de idioma' }
-  : lang === 'es'
-  ? { home:'Home', product:'Producto', developers:'Desarrolladores', cases:'Casos de estudio', sdk:'SDK', ui:'UI Kit', market:'Sails Market', node:'Sails Node', extension:'Open Extension', docs:'Documentación', devProducts:'Productos para desarrolladores', soon:'Próximamente', reference:'Plataforma de referencia', capability:'Modelo de capacidades', docsTools:'Documentación y WebMCP', source:'Fuente canónica', safety:'Safety Center', start:'Comenzar', open:'Abrir navegación', close:'Cerrar navegación', nav:'Navegación principal', languages:'Selector de idioma' }
-  : { home:'Home', product:'Product', developers:'Developers', cases:'Case studies', sdk:'SDK', ui:'UI Kit', market:'Sails Market', node:'Sails Node', extension:'Open Extension', docs:'Documentation', devProducts:'Developer products', soon:'Coming soon', reference:'Reference platform', capability:'Capability model', docsTools:'Documentation and WebMCP', source:'Canonical source', safety:'Safety Center', start:'Get started', open:'Open navigation', close:'Close navigation', nav:'Primary navigation', languages:'Language selector' };
-const suffix = path ? `/${path}` : '/';
+const t = {
+  'pt-BR': { product:'Produto', dev:'Desenvolvedores', docs:'Documentação', cases:'Casos de estudo', start:'Começar', nav:'Navegação', lang:'Idioma', dark:'Modo escuro', collapse:'Recolher menu', expand:'Expandir menu', more:'Mais', close:'Fechar', anatomy:'Anatomia' },
+  es: { product:'Producto', dev:'Desarrolladores', docs:'Documentación', cases:'Casos de estudio', start:'Comenzar', nav:'Navegación', lang:'Idioma', dark:'Modo oscuro', collapse:'Contraer menú', expand:'Ampliar menú', more:'Más', close:'Cerrar', anatomy:'Anatomía' },
+  en: { product:'Product', dev:'Developers', docs:'Documentation', cases:'Case studies', start:'Get started', nav:'Navigation', lang:'Language', dark:'Dark mode', collapse:'Collapse menu', expand:'Expand menu', more:'More', close:'Close', anatomy:'Anatomy' }
+}[lang];
+const groups = [
+  { icon:'product', title:t.product, items:[['SDK','sdks'],['UI Kit','products/ui-kit'],['Sails Market','products/sails-market'],['Sails Node','products/sails-node']] },
+  { icon:'developers', title:t.dev, items:[['Open Extension','developers/open-extension'],[t.docs,'developers/documentation'],['WebMCP','developers/webmcp'],['GitHub','https://github.com/sails-protocol/Sails-Protocol']] },
+  { icon:'more', title:t.more, items:[[t.anatomy,'anatomy'],[t.cases,'case-studies'],['Roadmap','roadmap'],['Blog','https://sails-protocol-blog.netlify.app/'+lang+'/'],['Safety Center','safety-center']] }
+] as const;
+const href = (slug:string) => slug.startsWith('https:') ? slug : '/' + lang + '/' + slug + '/';
+const active = (slug:string) => path === slug || path.startsWith(slug+'/');
+const locales = ['en','pt-BR','es'] as const;
 ---
-<header class="glass-nav">
-  <a class="brand" href={`/${lang}/`} aria-label="Sails Protocol home"><img class="brand-wordmark" src="/brand/sails-protocol-horizontal-cor-escuro.svg" alt="Sails Protocol" /></a>
-  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label={labels.open} data-open-label={labels.open} data-close-label={labels.close}><span></span><span></span></button>
-  <nav id="primary-navigation" aria-label={labels.nav}>
-    <a href={`/${lang}/`} aria-current={!path ? 'page' : undefined}>{labels.home}</a>
-    <div class="nav-group">
-      <button type="button" aria-haspopup="true">{labels.product}<span>⌄</span></button>
-      <div class="submenu">
-        <a href={`/${lang}/sdks/`}><b>{labels.sdk}</b><small>{labels.devProducts}</small></a>
-        <a href={`/${lang}/products/ui-kit/`}><b>{labels.ui}</b><small>{labels.soon}</small></a>
-        <a href={`/${lang}/products/sails-market/`}><b>{labels.market}</b><small>{labels.reference}</small></a>
-        <a href={`/${lang}/products/sails-node/`}><b>{labels.node}</b><small>{labels.soon}</small></a>
-      </div>
+<header class="site-bar">
+  <a class="site-logo" href={'/'+lang+'/'} aria-label="Sails Protocol">
+    <img width="30" height="30" src="/brand/sails-simbolo-cor-escuro.svg" alt=""/>
+    <span>Sails <b>Protocol</b></span>
+  </a>
+  <div class="site-controls">
+    <div class="languages" role="group" aria-label={t.lang}>
+      {locales.map(locale => <a aria-current={locale === lang ? 'true' : undefined} lang={locale} href={'/'+locale+'/'+(path ? path+'/' : '')}>{locale.slice(0,2).toUpperCase()}</a>)}
     </div>
-    <div class="nav-group">
-      <button type="button" aria-haspopup="true">{labels.developers}<span>⌄</span></button>
-      <div class="submenu">
-        <a href={`/${lang}/developers/open-extension/`}><b>{labels.extension}</b><small>{labels.capability}</small></a>
-        <a href={`/${lang}/developers/documentation/`}><b>{labels.docs}</b><small>{labels.docsTools}</small></a>
-        <a href="https://github.com/alan-schramm/Sails-Protocol"><b>GitHub</b><small>{labels.source} ↗</small></a>
-      </div>
-    </div>
-    <a href={`/${lang}/case-studies/`}>{labels.cases}</a>
-    <a href={`https://sails-protocol-blog.netlify.app/${lang}/`}>Blog</a>
-    <a href={`/${lang}/safety-center/`}>{labels.safety}</a>
-    <a class="mobile-get-started" href={`/${lang}/portal/login/`}>{labels.start}</a>
-  </nav>
-  <div class="nav-actions">
-    <div class="locale" aria-label={labels.languages}>{(['en','pt-BR','es'] as const).map(locale => <a class:list={{active:locale===lang}} aria-current={locale===lang?'true':undefined} href={`/${locale}${suffix}`}>{locale==='pt-BR'?'PT':locale.toUpperCase()}</a>)}</div>
-    <a class="github get-started" href={`/${lang}/portal/login/`}>{labels.start}</a>
+    <button type="button" data-theme aria-label={t.dark} title={t.dark}><NavIcon name="sun"/><NavIcon name="moon"/></button>
+    <a class="start-link" href={'/'+lang+'/portal/login/'}>{t.start}</a>
   </div>
+  <nav class="site-rail" aria-label={t.nav}>
+    <a href={'/'+lang+'/'} aria-current={!path ? 'page' : undefined} aria-label="Home" title="Home"><NavIcon name="home"/><span>Home</span></a>
+    {groups.map(group => (
+      <details class:list={['rail-group',group.icon,{'current-group':group.items.some(([,slug])=>active(slug))}]}>
+        <summary aria-label={group.title} title={group.title}><NavIcon name={group.icon}/><span>{group.title}</span><NavIcon name="arrow"/></summary>
+        <div class="rail-links">
+          <div class="sheet-title">{group.title}<button type="button" aria-label={t.close}><NavIcon name="close"/></button></div>
+          {group.items.map(([label,slug]) => <a href={href(slug)} aria-current={active(slug) ? 'page' : undefined}>{label}{slug.startsWith('https:') && <NavIcon name="external"/>}</a>)}
+          {group.icon==='more' && <div class="sheet-languages">{t.lang}<div class="languages">{locales.map(locale => <a lang={locale} aria-current={locale===lang?'true':undefined} href={'/'+locale+'/'+(path ? path+'/' : '')}>{locale.slice(0,2).toUpperCase()}</a>)}</div></div>}
+        </div>
+      </details>
+    ))}
+    {groups[2].items.map(([label,slug],i) => <a class="wide-link" aria-label={label} title={label} href={href(slug)} aria-current={active(slug) ? 'page' : undefined}><NavIcon name={(['product','cases','roadmap','blog','safety'] as const)[i]}/><span>{label}</span></a>)}
+    <button type="button" class="rail-size" data-expand={t.expand} data-collapse={t.collapse} aria-label={t.collapse}><NavIcon name="panel"/><span>{t.collapse}</span></button>
+  </nav>
 </header>
 <script>
-  document.querySelectorAll('.glass-nav').forEach(header => {
-    const toggle = header.querySelector('.menu-toggle');
-    const nav = header.querySelector('nav');
-    toggle?.addEventListener('click', () => {
-      const open = header.classList.toggle('menu-open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? toggle.dataset.closeLabel || '' : toggle.dataset.openLabel || '');
+  const root = document.documentElement;
+  const rail = document.querySelector<HTMLElement>('.site-rail')!;
+  const resize = rail.querySelector<HTMLButtonElement>('.rail-size')!;
+  const groups = Array.from(rail.querySelectorAll('details'));
+  const phone = matchMedia('(max-width: 599px)');
+  const tablet = matchMedia('(max-width: 1099px)');
+  const overlay = () => tablet.matches || root.classList.contains('compact');
+  function resetNavigation() {
+    const compact = root.classList.contains('compact');
+    resize.setAttribute('aria-label', (compact ? resize.dataset.expand : resize.dataset.collapse)!);
+    resize.title = resize.getAttribute('aria-label')!;
+    groups.forEach(group => {
+      group.open = !overlay() && !group.classList.contains('more') &&
+        (group.classList.contains('current-group') || group.classList.contains('product'));
     });
-    nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      header.classList.remove('menu-open');
-      toggle?.setAttribute('aria-expanded', 'false');
-      if (toggle instanceof HTMLElement) toggle.setAttribute('aria-label', toggle.dataset.openLabel || '');
-    }));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && header.classList.contains('menu-open')) {
-        header.classList.remove('menu-open');
-        toggle?.setAttribute('aria-expanded', 'false');
-        if (toggle instanceof HTMLElement) {
-          toggle.setAttribute('aria-label', toggle.dataset.openLabel || '');
-          toggle.focus();
-        }
-      }
-    });
+  }
+  resize.addEventListener('click', () => {
+    const compact = root.classList.toggle('compact');
+    try { localStorage.setItem('sails-rail', compact ? 'compact' : 'wide'); } catch {}
+    resetNavigation();
   });
+  resetNavigation();
+  tablet.addEventListener('change', resetNavigation);
+  phone.addEventListener('change', resetNavigation);
+  function dismiss(group: HTMLDetailsElement) {
+    group.open = false;
+    group.querySelector('summary')?.focus();
+  }
+  groups.forEach(group => {
+    group.querySelector('summary')?.addEventListener('click', () => {
+      if (overlay()) groups.forEach(other => { if (group !== other) other.open = false; });
+    });
+    group.querySelector('button')?.addEventListener('click', () => dismiss(group));
+  });
+  document.addEventListener('keydown', event => {
+    const opened = groups.find(group => group.open && (overlay() || group.contains(document.activeElement)));
+    if (event.key === 'Escape' && opened) dismiss(opened);
+  });
+  for (const type of ['pointerdown','focusin']) {
+    document.addEventListener(type, event => {
+      if (overlay() && !rail.contains(event.target as Node)) groups.forEach(group => group.open = false);
+    });
+  }
 </script>

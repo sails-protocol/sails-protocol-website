@@ -1,0 +1,62 @@
+---
+interface Props { step: number; kind: 'modules' | 'node' }
+const { step, kind } = Astro.props;
+const cubes = [
+  [[48,28]],
+  [[23,31],[73,31],[48,18]],
+  [[24,24],[72,24],[48,37],[48,11]],
+  [[29,27],[66,27]],
+];
+---
+<svg class="flow-glyph" viewBox="0 0 96 64" width="96" height="64" fill="none" aria-hidden="true" style={'--step:'+step}>
+  {kind === 'modules' ? (
+    <>
+      {step===3 ? (
+        <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+          <rect x="12" y="9" width="62" height="42" rx="4" fill="var(--surface)"/>
+          <path d="M12 20h62M18 15h3m3 0h3m3 0h3"/>
+          <path d="M30 42L41 25V42z" fill="var(--blue)" stroke="none"/>
+          <path d="M42 42V29L51 42z" fill="var(--primary)" stroke="none"/>
+          <rect x="58" y="22" width="25" height="37" rx="4" fill="var(--canvas)"/>
+          <path d="M67 54h7M68 26h5"/>
+        </g>
+      ) : cubes[step].map(([x,y],index)=>
+        <g transform={'translate('+x+' '+y+')'} stroke="var(--surface)" stroke-width="1.2" stroke-linejoin="round">
+          <path d="M0 -12 23 0 0 12 -23 0z" fill="#6685a5"/>
+          <path d="M-23 0 0 12V36L-23 24z" fill="#324660"/>
+          <path d="M0 12 23 0V24L0 36z" fill={index===cubes[step].length-1?'var(--primary)':'#4586cd'}/>
+        </g>
+      )}
+    </>
+  ) : (
+    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 32h26m44 0h26" stroke-dasharray="3 5" opacity=".65"/>
+      <rect x="25" y="9" width="46" height="46" rx="10" fill="var(--canvas)"/>
+      {step===0 && <path d="M35 24h26v17H35zM35 24l13 10 13-10"/>}
+      {step===1 && <path d="M48 18q-7 5-12 5v8q0 9 12 15 12-6 12-15v-8q-5 0-12-5zM42 32l4 4 7-8"/>}
+      {step===2 && <path d="M35 21h26v9H35zM35 34h26v9H35zM40 25h2m-2 14h2"/>}
+      {step===3 && <path d="M56 36v8H37V20h19v7M46 32h17m-5-5 5 5-5 5"/>}
+      <circle cx="13" cy="32" r="3" fill="var(--primary)" stroke="none"/>
+    </g>
+  )}
+</svg>
+<style>
+  .flow-glyph { display: block; margin: 8px auto 16px; color: var(--muted); max-width: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.in-view) .flow-glyph { animation: arrive .36s ease-out both; animation-delay: calc(var(--step) * 180ms); }
+    @keyframes arrive { from { opacity: .45; transform: translateY(6px); } }
+  }
+</style>
+<script>
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: .2 });
+    document.querySelectorAll('.composition-flow,.node-home-flow').forEach(el => observer.observe(el));
+  }
+</script>

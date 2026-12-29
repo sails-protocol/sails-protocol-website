@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/market.css';
 import type { Locale } from '../i18n/content';
 import WebMCPTools from '../components/WebMCPTools.astro';
 interface Props { lang: Locale; title: string; description: string; }
@@ -15,7 +16,35 @@ const canonical = absoluteUrl(currentPath);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#10161d" />
+    <meta name="theme-color" content="#111318" />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        let choice;
+        try {
+          choice = localStorage.getItem('sails-theme');
+          root.classList.toggle('compact', localStorage.getItem('sails-rail') === 'compact');
+        } catch {}
+        function paint() {
+          const dark = choice ? choice === 'dark' : system.matches;
+          root.classList.toggle('dark', dark);
+          document.querySelector('meta[name="theme-color"]').content = dark ? '#111318' : '#fafafa';
+          document.querySelector('[data-theme]')?.setAttribute('aria-pressed', String(dark));
+        }
+        paint();
+        system.addEventListener('change', paint);
+        document.addEventListener('DOMContentLoaded', () => {
+          paint();
+          document.querySelector('[data-theme]')?.addEventListener('click', () => {
+            choice = root.classList.contains('dark') ? 'light' : 'dark';
+            try { localStorage.setItem('sails-theme', choice); } catch {}
+            paint();
+          });
+        });
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sails Protocol" />
     <meta property="og:title" content={title} />

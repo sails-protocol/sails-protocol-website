@@ -1,0 +1,53 @@
+---
+import type { Locale } from '../i18n/content';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const [demo,buy,sell,trades] = {
+  'pt-BR':['Ofertas de demonstração','Comprar','Vender','negociações'],
+  en:['Demo offers','Buy','Sell','trades'],
+  es:['Ofertas de demostración','Comprar','Vender','operaciones']
+}[lang];
+const rows = [
+  ['vela','Kestrel Câmbio','BTC','On-chain','312',buy],
+  ['mare','Boreal OTC','BTC','On-chain','158',sell],
+  ['grade','Alice','USDT','Tron','48',buy],
+];
+---
+<figure class="market-art" aria-label={demo}>
+  <figcaption>
+    <img width="26" height="26" src="/illustrations/sails-mark.svg" alt=""/>
+    <b>Sails <span>Market</span></b><small>{demo}</small>
+  </figcaption>
+  {rows.map(([avatar,name,asset,rail,count,side]) => (
+    <div class="market-row">
+      <img width="32" height="32" src={'/illustrations/'+avatar+'.svg'} alt=""/>
+      <div class="trader"><strong>{name}</strong><small>{count} {trades}</small></div>
+      <div class="asset"><img width="17" height="17" src={'/illustrations/'+asset.toLowerCase()+'.svg'} alt=""/>{asset}<small>{rail}</small></div>
+      <span class:list={['side',{sell:side===sell}]}>{side===buy?'↙':'↗'} {side}</span>
+    </div>
+  ))}
+</figure>
+<style>
+  .market-art { container-type: inline-size; margin: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; color: var(--text); line-height: 1.4; }
+  figcaption,.market-row,.asset { display: flex; align-items: center; gap: 8px; }
+  figcaption,.market-row { padding: 12px 16px; flex-wrap: wrap; }
+  figcaption { font-size: 1rem; letter-spacing: -.025em; }
+  figcaption span { color: var(--orange); }
+  figcaption small { margin-left: auto; }
+  small { color: var(--muted); font-size: .75rem; letter-spacing: 0; }
+  .market-row { display: grid; grid-template-columns: auto 1fr .9fr auto; border-top: 1px solid var(--line); font-size: .875rem; }
+  .trader { display: grid; }
+  .trader strong,.asset,.side { font-weight: 500; }
+  .asset { gap: 5px; flex-wrap: wrap; }
+  .side { background: color-mix(in srgb,var(--green) 10%,transparent); color: var(--green); padding: 7px 10px; border-radius: 6px; text-align: center; }
+  .sell { color: #a3324a; background: #df476018; }
+  :global(.dark) .sell { color: #fb7185; }
+  @container (max-width: 450px) {
+    figcaption,.market-row { padding: 10px; }
+    .market-row { grid-template-columns: auto 1fr auto; gap: 4px 8px; }
+    .side { grid-column: 3; grid-row: 1 / 3; font-size: .75rem; padding: 6px; }
+    .asset { grid-column: 2; font-size: .75rem; }
+    .trader { font-size: .8125rem; }
+    figcaption small { margin-left: 0; }
+  }
+</style>

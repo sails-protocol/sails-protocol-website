@@ -67,7 +67,7 @@ const t = copy[lang] ?? copy.en;
           <ol>{t.sdkCapabilities.map((item,index) => <li><span>0{index + 1}</span>{item}</li>)}</ol>
           <p class="sdk-list-label">{t.sdkControlLabel}</p>
           <div class="sdk-controls">{t.sdkControls.map(item => <span>✓ {item}</span>)}</div>
-          <div class="sdk-actions"><a href={`/${lang}/sdks/p2p-trading/`}>{t.sdkCta} →</a><a href={`/${lang}/developers/documentation/`}>{t.sdkDocs}</a><a href="https://github.com/alan-schramm/Sails-Protocol">{t.sdkSource} ↗</a></div>
+          <div class="sdk-actions"><a href={`/${lang}/sdks/p2p-trading/`}>{t.sdkCta} →</a><a href={`/${lang}/developers/documentation/`}>{t.sdkDocs}</a><a href="https://github.com/sails-protocol/Sails-Protocol">{t.sdkSource} ↗</a></div>
         </div>
         <div class="p2p-product-flow" role="img" aria-label={t.sdkFlowLabel}>
           <div class="flow-sources">{t.sdkFlowSources.map((item,index) => <span><small>0{index + 1}</small>{item}</span>)}</div>
@@ -154,7 +154,7 @@ const t = copy[lang] ?? copy.en;
 
     <section class="final-cta">
       <p class="eyebrow">{t.finalLabel}</p><h2>{t.finalTitle}</h2><p>{t.finalText}</p>
-      <div class="final-routes">{t.finalRoutes.map((item,index) => <a href={index === 0 ? `/${lang}/sdks/p2p-trading/` : index === 1 ? 'https://github.com/alan-schramm/Sails-Protocol' : `/${lang}/anatomy/`}><span>0{index + 1} / {item[0]}</span><b>{item[1]}</b><small>{item[2]} →</small></a>)}</div>
+      <div class="final-routes">{t.finalRoutes.map((item,index) => <a href={index === 0 ? `/${lang}/sdks/p2p-trading/` : index === 1 ? 'https://github.com/sails-protocol/Sails-Protocol' : `/${lang}/anatomy/`}><span>0{index + 1} / {item[0]}</span><b>{item[1]}</b><small>{item[2]} →</small></a>)}</div>
     </section>
   </main>
   <SiteFooter description={t.bigIdea} />

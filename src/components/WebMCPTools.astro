@@ -7,7 +7,7 @@ const { lang } = Astro.props;
   const modelContext = document.modelContext;
   if (modelContext?.registerTool) {
     const base = `/${lang}`;
-    const canonicalRepository = 'https://github.com/alan-schramm/Sails-Protocol';
+    const canonicalRepository = 'https://github.com/sails-protocol/Sails-Protocol';
     const messages = {
       en:{ mapTitle:'Get Sails site map',mapDescription:'Returns official Sails Protocol website sections, localized URLs and their purpose. Read-only.',overviewTitle:'Get Sails protocol overview',overviewDescription:'Returns a concise overview of Sails Protocol, its layers, modules and non-custodial boundaries. Read-only.',maturityTitle:'Get capability maturity',maturityDescription:'Returns the evidence-based website maturity label for a named Sails capability. Read-only and does not imply production eligibility.',findTitle:'Find a Sails resource',findDescription:'Finds relevant official website sections from a short topic query and returns URLs without navigating or modifying state.'},
       'pt-BR':{ mapTitle:'Consultar mapa do site Sails',mapDescription:'Retorna seções oficiais do site Sails Protocol, URLs localizadas e suas finalidades. Somente leitura.',overviewTitle:'Consultar visão geral do Sails',overviewDescription:'Retorna uma visão concisa do Sails Protocol, suas camadas, módulos e limites não custodiais. Somente leitura.',maturityTitle:'Consultar maturidade de capacidade',maturityDescription:'Retorna a classificação de maturidade baseada em evidências para uma capacidade do Sails. Não indica elegibilidade para produção.',findTitle:'Encontrar recurso do Sails',findDescription:'Encontra seções oficiais relevantes a partir de um tópico curto, sem navegar ou alterar estado.'},

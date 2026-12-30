@@ -1,0 +1,78 @@
+---
+import type {Locale} from '../i18n/content';
+import {localize} from '../i18n/pages';
+import {modulesFor} from '../i18n/modules';
+import NavIcon from './NavIcon.astro';
+interface Props {lang:Locale}
+const {lang}=Astro.props;
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+const clients=[
+  {name:'Sails Market',icon:'product',path:'products/sails-market'},
+  {name:t(['Integrating wallets','Carteiras integradoras','Billeteras integradoras']),icon:'wallets',path:'solutions/wallets'},
+  {name:t(['Applications and agents','Aplicações e agentes','Aplicaciones y agentes']),icon:'agents',path:'developers'}
+] as const;
+---
+<section class="sdk-composition" id="sdk-composition">
+  <header>
+    <p class="eyebrow">{t(['For developers','Para desenvolvedores','Para desarrolladores'])}</p>
+    <h2>{t(['One SDK. Multiple possibilities.','Um SDK. Múltiplas possibilidades.','Un SDK. Múltiples posibilidades.'])}</h2>
+    <p>{t(['Integrate Sails Protocol capabilities through a single multi-asset TypeScript library.','Integre as capacidades do Sails Protocol a partir de uma única biblioteca TypeScript multiativo.','Integra las capacidades de Sails Protocol desde una única biblioteca TypeScript multiactivo.'])}</p>
+  </header>
+  <div class="module-band">
+    <div><h3>{t(['Protocol modules','Módulos do protocolo','Módulos del protocolo'])}</h3><small>{t(['Availability varies by module','Disponibilidade varia por módulo','La disponibilidad varía según el módulo'])}</small></div>
+    <nav aria-label={t(['Protocol modules','Módulos do protocolo','Módulos del protocolo'])}>
+      {modulesFor(lang).map(module=><a href={`/${lang}/modules/#${module.id}`}>{module.name}</a>)}
+    </nav>
+  </div>
+  <div class="join" aria-hidden="true"><div></div></div>
+  <a class="sdk-core" href={`/${lang}/sdks/p2p-trading/`}>
+    <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="m4 14 20-10 20 10-20 10L4 14Zm0 10 20 10 20-10M4 34l20 10 20-10"/></svg>
+    <div><strong>Sails SDK</strong><small>@satsails/p2p-trading-sdk</small></div>
+    <span>TypeScript</span>
+  </a>
+  <div class="branch" aria-hidden="true"><div></div></div>
+  <div class="sdk-clients">
+    {clients.map(client=><a href={`/${lang}/${client.path}/`}><NavIcon name={client.icon}/><b>{client.name}</b></a>)}
+  </div>
+  <div class="guide-links sdk-cta">
+    <a href="https://satsails.mintlify.app/">{t(['SDK documentation','Documentação do SDK','Documentación del SDK'])} ↗</a>
+    <a href="https://github.com/sails-protocol/sails-integration-starter">{t(['Integration examples','Exemplos de integração','Ejemplos de integración'])} ↗</a>
+  </div>
+</section>
+<style>
+.sdk-composition {margin:clamp(48px,7vw,90px) 0 36px;padding:0;scroll-margin-top:100px}
+header {text-align:center;max-width:860px;margin:0 auto 28px}
+header .eyebrow {margin:0 0 12px;text-transform:uppercase}
+header h2 {font-size:clamp(1.65rem,3.2vw,2.6rem);margin:0 0 12px;letter-spacing:-.045em;line-height:1.13}
+header>p:last-child {color:var(--muted);font-size:1rem;margin:0;line-height:1.5}
+.module-band {border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:18px}
+.module-band>div {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px}
+.module-band h3 {margin:0;font-size:1rem}
+.module-band small {color:var(--muted);font-size:.8rem}
+.module-band nav {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.module-band a {display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;padding:7px 4px;border:1px solid var(--line);border-radius:7px;white-space:nowrap;font-size:clamp(.7rem,.98vw,.9rem);font-weight:600;background:var(--canvas)}
+.module-band a:hover,.sdk-clients a:hover {border-color:var(--orange);color:var(--orange)}
+.join {height:48px;width:82%;margin:0 auto;position:relative}
+.join:before {content:'';position:absolute;inset:0 0 24px;border:1px solid var(--outline);border-top:0;border-radius:0 0 14px 14px}
+.join:after,.branch:before {content:'';position:absolute;left:50%;border-left:1px solid var(--outline);height:24px}
+.join:after {bottom:0}
+.sdk-core {display:flex;gap:18px;align-items:center;justify-content:center;max-width:570px;width:100%;margin:auto;padding:20px 22px;background:#182c50;color:#f5f7fa;border:1px solid #4778b5;border-radius:12px}
+.sdk-core:hover {border-color:var(--orange)}
+.sdk-core svg {width:43px;height:43px;color:#ff8b39;flex:none}
+.sdk-core div {min-width:0;display:grid;gap:4px}
+.sdk-core strong {font-size:clamp(1.35rem,2.7vw,2.05rem);line-height:1.1;letter-spacing:-.04em}
+.sdk-core small {font-size:.78rem;overflow-wrap:anywhere;color:#c4d7f5}
+.sdk-core>span {margin-left:auto;flex:none;font-size:.8rem;padding:6px 10px;border-radius:6px;background:#2b4b79;color:#dbe9ff}
+.branch {height:48px;width:66.666%;margin:auto;position:relative}
+.branch:before {top:0;height:48px}
+.branch:after {content:'';position:absolute;inset:24px 0 0;border:1px solid var(--outline);border-bottom:0;border-radius:14px 14px 0 0}
+.sdk-clients {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sdk-clients a {display:flex;align-items:center;justify-content:center;gap:11px;min-height:68px;padding:12px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.sdk-clients a :global(svg) {color:var(--blue);width:24px;height:24px;flex:none}
+.sdk-clients b {font-size:.94rem}
+.sdk-cta {display:flex;justify-content:center;gap:10px;margin-top:28px;flex-wrap:wrap}
+.sdk-cta a {display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 17px;background:var(--control);border-radius:8px;font-size:.875rem;font-weight:600}
+.sdk-cta a:first-child {background:var(--primary);color:var(--on-primary)}
+@media(max-width:1080px){.module-band nav {grid-template-columns:repeat(4,minmax(0,1fr))}.module-band a {font-size:.85rem}}
+@media(max-width:600px){.module-band {padding:12px}.module-band nav {grid-template-columns:repeat(2,minmax(0,1fr))}.module-band a{font-size:.8rem}.join,.branch{height:30px}.join:before{bottom:15px}.join:after{height:15px}.branch:before{height:30px}.branch:after{display:none}.sdk-core{padding:16px 12px;gap:10px}.sdk-core svg{width:32px;height:32px}.sdk-core>span{font-size:.68rem;padding:5px 7px}.sdk-core small{font-size:.68rem}.sdk-clients{grid-template-columns:1fr;gap:8px}.sdk-clients a{min-height:50px}.sdk-cta a{flex:1 1 100%}}
+</style>

@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../i18n/content';
+import { localize } from '../i18n/pages';
+import { resource } from '../i18n/resources';
+interface Props { lang:Locale }
+const {lang}=Astro.props;
+const t=(value:Parameters<typeof localize>[0])=>localize(value,lang);
+const report=resource('proof',lang);
+const maturity=resource('maturityReport',lang);
+const fields={
+  scope:t(['Scope','Escopo','Alcance']),
+  authority:t(['Signing boundary','Limite de assinatura','Límite de firma']),
+  source:t(['Source','Fonte','Fuente'])
+};
+const records=[
+  {
+    id:'bitcoin-proof',name:'Bitcoin · MULTISIG',environment:'Mainnet',
+    scope:t(['2-of-3 P2WSH escrow funding and release','Depósito e liberação em garantia P2WSH 2 de 3','Depósito y liberación en garantía P2WSH 2 de 3']),
+    authority:t(['Buyer and seller signatures held client-side','Chaves de comprador e vendedor mantidas no cliente','Claves de comprador y vendedor conservadas en el cliente']),
+    link:report
+  },
+  {
+    id:'wdk-proof',name:'WDK · USDT · EVM',environment:'Testnet',
+    scope:t(['Documented real-path settlement test','Teste de liquidação em fluxo real documentado','Prueba documentada de liquidación en flujo real']),
+    authority:t(['Reference custody model specific to this flow','Modelo de custódia específico do fluxo de referência','Modelo de custodia específico del flujo de referencia']),
+    link:maturity
+  },
+  {
+    id:'arkade-proof',name:'Arkade · VTXO',environment:'Testnet',
+    scope:t(['Settlement demonstration. New offers, intents, trades and escrows are closed for the initial release.','Demonstração de liquidação. Novas ofertas, intenções, negociações e garantias estão fechadas na fase inicial.','Demostración de liquidación. Nuevas ofertas, intenciones, operaciones y garantías están cerradas en la fase inicial.']),
+    authority:t(['Provider-specific conditions apply','Condições específicas do provedor','Condiciones específicas del proveedor']),
+    link:maturity
+  }
+];
+const tx=['5815534b3695d47e0a799736e376cb725a9e93d6dafe781673643447fc96a2ed','db0b5e4bae9f81d15169d33975de5581db850ce9cdc7356b25843d330fbd6ca8'];
+const funding=t(['Funding','Depósito','Depósito']);
+const release=t(['Release','Liberação','Liberación']);
+const fee=t(['Network fee','Taxa de rede','Comisión de red']);
+---
+<section class="guide-body evidence-ledger" aria-labelledby="records-title">
+  <h2 id="records-title">{t(['Public evidence records','Registros públicos de evidências','Registros públicos de pruebas'])}</h2>
+  <div class="proof">
+    <div>
+      <p class="eyebrow">Bitcoin · Mainnet · 2026-08-18</p>
+      <h3>{t(['A documented escrow settlement','Uma liquidação em garantia documentada','Una liquidación en garantía documentada'])}</h3>
+      <p>{t(['The published report records a small-value settlement using client-held buyer and seller keys. Review the funding and release transactions directly.','O relatório publicado registra uma liquidação de baixo valor com as chaves de comprador e vendedor mantidas nos clientes. Consulte diretamente as transações de depósito e liberação.','El informe publicado registra una liquidación de bajo importe con las claves de comprador y vendedor conservadas en los clientes. Consulta directamente las transacciones de depósito y liberación.'])}</p>
+    </div>
+    <div class="proof-flow">
+      <a href={'https://mempool.space/tx/'+tx[0]}><small>{funding} ↗</small><strong>30,000 sats</strong></a>
+      <span aria-hidden="true">→</span>
+      <a href={'https://mempool.space/tx/'+tx[1]}><small>{release} ↗</small><strong>29,836 sats</strong></a>
+      <p>{fee} · 164 sats</p>
+    </div>
+  </div>
+  <div class="records">
+    {records.map(record=><article id={record.id}>
+      <header><h3>{record.name}</h3><span>{record.environment}</span></header>
+      <dl><div><dt>{fields.scope}</dt><dd>{record.scope}</dd></div><div><dt>{fields.authority}</dt><dd>{record.authority}</dd></div></dl>
+      <a href={record.link.url}>{record.link.name} ↗</a>
+    </article>)}
+  </div>
+  <p class="record-note">{t(['Evidence applies to the flow and environment recorded in each source. Production eligibility requires separate validation.','A evidência se aplica ao fluxo e ao ambiente registrados em cada fonte. O uso em produção exige validação própria.','La prueba corresponde al flujo y entorno registrados en cada fuente. El uso en producción requiere una validación específica.'])}</p>
+</section>
+<style>
+  .proof {display:grid;grid-template-columns:1fr 1fr;gap:var(--space);align-items:center;padding:clamp(20px,3vw,36px);background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:28px}
+  .proof h3 {font-size:1.45rem;margin:8px 0}
+  .proof p,.record-note {color:var(--muted);font-size:.95rem}
+  .proof-flow {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+  .proof-flow a {display:grid;gap:8px;background:var(--canvas);border:1px solid var(--line);padding:18px;border-radius:10px;color:var(--blue)}
+  .proof-flow strong {font-size:clamp(1rem,1.7vw,1.35rem);color:var(--text);overflow-wrap:anywhere}
+  .proof-flow p {grid-column:1/-1;text-align:center;margin:0}
+  .records {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .records article {padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:100px;min-width:0;display:flex;flex-direction:column}
+  .records article:target {border-color:var(--orange)}
+  .records header {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .records h3 {margin:0;font-size:1.1rem}
+  .records header span {font-size:.8rem;color:var(--blue)}
+  dl {margin:18px 0}
+  dl div+div {margin-top:14px}
+  dt {font-size:.8rem;color:var(--muted);margin-bottom:4px}
+  dd {margin:0;font-size:.95rem;line-height:1.55}
+  article a {color:var(--blue);display:flex;align-items:center;min-height:44px;margin-top:auto}
+  .record-note {margin:16px 0 0}
+  @media(max-width:900px){.proof {grid-template-columns:1fr}.records {grid-template-columns:1fr}}
+  @media(max-width:390px){.proof-flow a {padding:12px}.proof-flow {gap:8px}}
+</style>

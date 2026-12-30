@@ -1,0 +1,79 @@
+---
+import type {Locale} from '../i18n/content';
+import {localize} from '../i18n/pages';
+import NavIcon from './NavIcon.astro';
+interface Props {lang:Locale; productLink?:boolean}
+const {lang,productLink=true}=Astro.props;
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+const apps=[
+  {icon:'product',label:'Sails Market'},
+  {icon:'wallets',label:t(['Wallets','Carteiras','Billeteras'])},
+  {icon:'agents',label:t(['Agents','Agentes','Agentes'])}
+] as const;
+const responsibilities=[
+  {icon:'safety',label:t(['Request validation','Validação de solicitações','Validación de solicitudes'])},
+  {icon:'developers',label:t(['Capability execution','Execução de capacidades','Ejecución de capacidades'])},
+  {icon:'operators',label:t(['Operation state','Estado das operações','Estado de las operaciones'])},
+  {icon:'cases',label:t(['Events and evidence','Eventos e evidências','Eventos y pruebas'])}
+] as const;
+---
+<div class="node-architecture">
+  <div class="node-map">
+    <div class="node-group applications">
+      <h3>{t(['Applications','Aplicações','Aplicaciones'])}</h3>
+      {apps.map(({icon,label})=><div class="node-item"><NavIcon name={icon}/><span>{label}</span></div>)}
+    </div>
+    <div class="node-bridge"><span>SDK / API</span><svg viewBox="0 0 54 16" aria-hidden="true"><path d="M1 8h50m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+    <div class="node-group core">
+      <h3><NavIcon name="operators"/> Sails Node</h3>
+      {responsibilities.map(({icon,label})=><div class="node-item"><NavIcon name={icon}/><span>{label}</span></div>)}
+      <div class="node-databases"><div><NavIcon name="operators"/> PostgreSQL</div><div><NavIcon name="product"/> Redis</div></div>
+      <p>{t(['Operator infrastructure','Infraestrutura do operador','Infraestructura del operador'])}</p>
+    </div>
+    <div class="node-bridge output"><svg viewBox="0 0 54 16" aria-hidden="true"><path d="M1 8h50m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+    <div class="node-group integrations">
+      <h3>{t(['Integrations','Integrações','Integraciones'])}</h3>
+      <div class="node-item"><NavIcon name="traders"/><span>{t(['Settlement rails','Trilhos de liquidação','Redes de liquidación'])}</span></div>
+      <div class="node-item"><NavIcon name="cases"/><span>{t(['Evidence storage','Armazenamento de evidências','Almacenamiento de pruebas'])}</span></div>
+      <p>{t(['According to enabled capabilities','Conforme capacidades habilitadas','Según capacidades habilitadas'])}</p>
+    </div>
+  </div>
+  <div class="host-actions">
+    <div><NavIcon name="operators"/><div><h3>Self-hosting</h3><p>{t(['VPS, dedicated server or your own hardware.','VPS, servidor dedicado ou hardware próprio.','VPS, servidor dedicado o hardware propio.'])}</p></div></div>
+    <div class="host-buttons">
+      <a href={`/${lang}/products/sails-node/self-hosting/`}>{t(['Installation guide','Guia de instalação','Guía de instalación'])} →</a>
+      {productLink&&<a href={`/${lang}/products/sails-node/`}>{t(['Explore Sails Node','Conhecer Sails Node','Conocer Sails Node'])} →</a>}
+      <a href="https://github.com/sails-protocol/Sails-Protocol">{t(['Source code','Código-fonte','Código fuente'])} ↗</a>
+    </div>
+  </div>
+  <p class="node-note">{t(['Illustrative architecture. Installation and production validation are separate milestones. Availability varies by capability.','Arquitetura ilustrativa. Instalação e homologação para produção são etapas próprias. A disponibilidade varia por capacidade.','Arquitectura ilustrativa. La instalación y la validación para producción son etapas distintas. La disponibilidad varía según la capacidad.'])}</p>
+</div>
+<style>
+.node-architecture {margin-top:30px}
+.node-map {display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1.65fr) 50px minmax(0,1fr);align-items:center;gap:8px}
+.node-group {border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--surface);min-width:0}
+.node-group h3 {font-size:1.12rem;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+.node-group.core {border-color:var(--orange);padding:20px}
+.core h3 {font-size:1.5rem}
+.core h3 :global(svg) {width:31px;height:31px;color:var(--orange)}
+.node-item {display:flex;align-items:center;gap:10px;min-height:47px;padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:7px;background:var(--canvas);font-size:.9rem;font-weight:500}
+.node-item :global(svg),.host-actions>div:first-child :global(svg) {flex:none;width:22px;height:22px;color:var(--orange)}
+.node-group p {font-size:.8rem;color:var(--muted);margin:12px 0 0}
+.node-databases {display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.node-databases div {display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);padding:10px 5px;border-radius:7px;font-size:.83rem;font-weight:500}
+.node-databases :global(svg) {color:var(--blue);flex:none}
+.node-bridge {display:flex;flex-direction:column;gap:3px;align-items:center;color:var(--blue);min-width:0}
+.node-bridge span {white-space:nowrap;font-size:.7rem;border:1px solid var(--line);border-radius:5px;padding:4px 5px;color:var(--text);background:var(--surface)}
+.node-bridge svg {width:100%;max-width:50px;height:auto}
+.host-actions {display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding-top:22px}
+.host-actions>div:first-child {display:flex;align-items:center;gap:16px}
+.host-actions>div:first-child :global(svg) {width:40px;height:40px}
+.host-actions h3 {margin:0;font-size:1.2rem}
+.host-actions p {color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.host-buttons {display:flex;gap:10px;flex-wrap:wrap}
+.host-buttons a {display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 14px;border-radius:7px;font-size:.85rem;font-weight:500;background:var(--control)}
+.host-buttons a:first-child {background:var(--primary);color:var(--on-primary)}
+.node-note {color:var(--muted);font-size:.8rem;line-height:1.5;margin:16px 0 0}
+@media(max-width:920px){.node-map {grid-template-columns:1fr;max-width:640px;margin:auto;gap:10px}.node-bridge svg{transform:rotate(90deg);width:28px}.node-bridge{min-height:44px}.applications .node-item{display:inline-flex;margin:4px 6px 4px 0}.node-group h3{margin-bottom:12px}.node-group.core {padding:16px}}
+@media(max-width:480px){.node-group{padding:14px}.host-buttons{width:100%}.host-buttons a{flex:1 1 100%}.node-databases div{font-size:.76rem}}
+</style>

@@ -1,0 +1,96 @@
+---
+import type { Locale } from '../i18n/content';
+import { localize, type Page } from '../i18n/pages';
+import { resource } from '../i18n/resources';
+import Sail from './Sail.astro';
+interface Props { lang:Locale; heading:string; cards:Page['cards']; market:boolean }
+const { lang,heading,cards,market }=Astro.props;
+const note = market ? localize(['Illustrative trade · no real funds','Exemplo ilustrativo · sem fundos reais','Ejemplo ilustrativo · sin fondos reales'],lang)
+  : localize(['Request ↓   Evidence ↑','Solicitação ↓   Evidência ↑','Solicitud ↓   Pruebas ↑'],lang);
+const captions = market ? {
+  en:['BTC offer','BTC in escrow','Payment reported','BTC released'],
+  'pt-BR':['Oferta de BTC','BTC em garantia','Pagamento informado','BTC liberado'],
+  es:['Oferta de BTC','BTC en garantía','Pago comunicado','BTC liberado']
+}[lang] : cards.map(c=>c.title);
+const buyer=localize(['Buyer','Comprador','Comprador'],lang);
+const seller=localize(['Seller','Vendedor','Vendedor'],lang);
+---
+<section class="guide-body" id="details">
+  <h2>{heading}</h2>
+  <div class="walk">
+    <div class="walk-options">
+      {cards.map((card,i)=>{
+        const link=card.link && resource(card.link,lang);
+        return <details open={i===0} name="walk" data-caption={captions[i]}>
+          <summary><span>0{i+1}</span>{card.title}</summary>
+          <p>{card.text}</p>
+          {link&&<a href={link.url}>{link.name} {link.arrow}</a>}
+        </details>
+      })}
+    </div>
+    <figure class="walk-image" aria-hidden="true">
+      <small>{note}</small>
+      {market ? <svg viewBox="0 0 500 250">
+        <Sail x={82} y={189} size={.66} tone={1}/>
+        <Sail x={416} y={189} size={.66} tone={4} mirror/>
+        <path d="M10 205q60-13 120 0t120 0 120 0 120 0" stroke="#387cdc" stroke-width="6" fill="none"/>
+        <path d="M10 217q60-13 120 0t120 0 120 0 120 0" stroke="#387cdc" stroke-width="4" opacity=".4" fill="none"/>
+        <text x="82" y="245">{buyer}</text><text x="416" y="245">{seller}</text>
+        <path d="M90 75Q250-34 410 75" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 8"/>
+        {cards.map((_,i)=><g data-symbol class:list={{chosen:i===0}}>
+          <circle cx={[410,305,195,90][i]} cy={[75,27,27,75][i]} r="9" fill="var(--primary)"/>
+          <circle cx="250" cy="120" r="53" fill="var(--canvas)" stroke="var(--line)" stroke-width="2"/>
+          <path d={['M231 95h38v50h-38Zm9 13h20m-20 12h20m-20 12h10','M229 112h42v32h-42Zm7 0v-7a14 14 0 0 1 28 0v7m-14 13v7','M222 103h56v33h-56Zm0 2 28 18 28-18','M224 120l18 17 33-36'][i]} stroke="var(--orange)" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>)}
+      </svg> : <svg viewBox="0 0 500 330">
+        <path d="M52 41v242l-8-10m8 10 8-10M448 283V41l-8 10m8-10 8 10" stroke="var(--blue)" stroke-width="2" fill="none"/>
+        {cards.map((_,i)=><g data-symbol transform={`translate(0 ${i*46})`} class:list={{chosen:i===0}}>
+          <path d="m96 41 154-36 154 36v14L250 93 96 55Z" fill="currentColor" stroke="var(--surface)" stroke-width="2"/>
+          <path d="m96 41 154 37v15L96 55Zm308 0L250 78v15l154-38Z" fill="#102851" opacity=".45"/>
+          <text x="250" y="42">0{i+1}</text>
+        </g>)}
+      </svg>}
+      <figcaption>{captions[0]}</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .walk { display:grid; grid-template-columns:1fr 1fr; gap:var(--space); align-items:start; }
+  details { border-top:1px solid var(--line); }
+  details:last-child { border-bottom:1px solid var(--line); }
+  summary { display:flex; align-items:center; gap:16px; padding-block:18px; cursor:pointer; font-size:1.125rem; font-weight:500; }
+  summary::-webkit-details-marker{display:none}
+  summary span { font: .875rem 'IBM Plex Mono',monospace; color:var(--blue); }
+  summary::after { content:'+'; margin-left:auto; }
+  details[open] summary,details[open] span { color:var(--orange); }
+  details[open] summary::after { content:'−'; }
+  details p { margin:0 0 20px 33px; color:var(--muted); font-size:1rem; }
+  details a { display:inline-flex; align-items:center; margin:-12px 0 12px 33px; min-height:44px; color:var(--blue); }
+  .walk-image { position:sticky; top:110px; background:var(--surface); text-align:center; margin:0; border-radius:16px; padding:26px 18px; }
+  small { color:var(--muted); font-size:.875rem; white-space:pre-wrap; }
+  svg { display:block; width:100%; max-width:460px; margin:16px auto; }
+  text { text-anchor:middle; fill:var(--text); font-weight:600; }
+  g[data-symbol] { color:#3266b8; }
+  g[data-symbol] text { fill:white; font-size:15px; }
+  g.chosen { color:#ee691a; }
+  g.chosen text { fill:#111318; }
+  svg[viewBox="0 0 500 250"] g[data-symbol]:not(.chosen){display:none}
+  @media(prefers-reduced-motion:no-preference){g.chosen {animation:focus-step .35s ease-out} @keyframes focus-step{from{opacity:.4;translate:0 5px}}}
+  @media(max-width:780px){
+    .walk { grid-template-columns:1fr; }
+    .walk-image { grid-row:1; position:static; padding:14px; }
+    svg { max-height:165px; margin-block:8px; }
+    summary { font-size:1rem; }
+  }
+</style>
+<script>
+  document.querySelectorAll('.walk').forEach(walk=>{
+    const items=walk.querySelectorAll('details');
+    const states=walk.querySelectorAll('[data-symbol]');
+    items.forEach((item,i)=>item.addEventListener('toggle',()=>{
+      if (!item.open) return;
+      states.forEach((state,index)=>state.classList.toggle('chosen',i===index));
+      walk.querySelector('figcaption')!.textContent=item.dataset.caption!;
+    }));
+  });
+</script>

@@ -1,0 +1,42 @@
+---
+import Seascape from './Seascape.astro';
+interface Props {
+  sources:readonly string[];
+  stages:readonly string[];
+  rails:readonly (readonly string[])[];
+  title:string;
+  target:string;
+}
+const {sources,stages,rails,title,target}=Astro.props;
+---
+<div class="trade-journey">
+  <div class="trade-entry">
+    <Seascape scene="sdk"/>
+    <p>{sources.join(' · ')}</p>
+  </div>
+  <div class="route-detail">
+    <b>{title}</b>
+    <ol>{stages.map((step,i)=><li><span>{i+1}</span>{step}</li>)}</ol>
+  </div>
+  <dl>
+    <dt>{target}</dt>
+    {rails.map(([name,status])=><dd><strong>{name}</strong><span>{status}</span></dd>)}
+  </dl>
+</div>
+<style>
+  .trade-journey { container-type:inline-size; display:flex; flex-wrap:wrap; gap:28px; align-items:center; padding:clamp(16px,3vw,40px); background:var(--surface); }
+  .trade-entry { flex:1 1 300px; text-align:center; min-width:0; }
+  p { color:var(--muted); font-size:.8125rem; margin:0; }
+  .route-detail { flex:1 1 200px; }
+  b { font-size:1.125rem; }
+  ol { margin:14px 0 0; list-style:none; padding:0; }
+  li { display:flex; align-items:center; position:relative; gap:14px; font-size:.875rem; padding:6px 0; }
+  li span { position:relative; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:var(--blue); background:var(--surface); border:1px solid currentColor; font-size:.75rem; flex:none; }
+  li:not(:last-child)::before { content:''; position:absolute; top:50%; left:12px; height:100%; border-left:2px dotted var(--line); }
+  li:last-child span { color:var(--orange); }
+  dl { flex:1.1 1 275px; margin:0; }
+  dt { color:var(--muted); margin:0 0 12px; font-size:.8125rem; font-weight:600; }
+  dd { margin:0; border-top:1px solid var(--line); display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; padding:10px 0; gap:5px; font-size:.8125rem; }
+  dd span { font-size:.75rem; color:var(--muted); }
+  @container(max-width:760px) { .trade-entry { flex:1 1 100%; } .trade-entry :global(svg) {max-width:320px;} }
+</style>

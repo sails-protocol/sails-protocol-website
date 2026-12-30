@@ -1,0 +1,40 @@
+---
+import Sail from './Sail.astro';
+interface Props { names:readonly string[]; isolated?:boolean; title?:string }
+const {names, isolated=false, title} = Astro.props;
+const n=names.length;
+const points=names.map((_,i)=> (i+.5)*1000/n);
+const routes = isolated ? [] : points.slice(1).map((x,i)=>`M${points[i]+31} 155Q${(points[i]+x)/2} 54 ${x-34} 155`);
+---
+<figure aria-label={title} style={'--count:'+n} class:list={['fleet',{isolated}]}>
+  <svg viewBox="0 0 1000 237" aria-hidden="true">
+    {points.map((x,i)=><g>
+      <path d={`M${x-415/n} 175 q${400/n} -20 ${830/n} 0 l-12 16 q-${400/n} 37 -${830/n-24} 0Z`} fill="#378bf8" opacity=".18"/>
+      <path d={`M${x-300/n} 187 q${355/n} 14 ${600/n} 0`} stroke="#3583ef" stroke-width="3" fill="none"/>
+      <Sail x={x} y={169} size={Math.min(.82,3.25/n)*(i % 2 ? .8 : 1)} tone={[0,1,2,3,4,0][i]} mirror={i%2===1} flag={i===0}/>
+      {isolated && i < n - 1 && <g transform={`translate(${x+500/n} 0)`} stroke="var(--muted)" opacity=".6">
+        <path d="M0 40v155" stroke-dasharray="4 8" stroke-width="2"/>
+        <path d="m-9 100 18 18m0-18-18 18" stroke-width="4"/>
+      </g>}
+    </g>)}
+    {routes.map((d,i)=><g stroke-width="2.3">
+      <path d={d} stroke="var(--blue)" fill="none" stroke-dasharray="4 6" opacity=".7"/>
+      <circle cx={(points[i]+points[i+1])/2} cy="105" r="6" fill="var(--primary)" />
+    </g>)}
+    {!isolated && <g>
+      <path d="M14 176q80 -14 162 0t162 0 162 0 162 0 162 0 162 0v20q-80 12 -162 0t-162 0-162 0-162 0-162 0-162 0Z" fill="#448ffe" opacity=".23"/>
+      <path d="M14 217q80 -15 162 0t162 0 162 0 162 0 162 0 162 0" stroke="#428bef" fill="none" stroke-width="3" opacity=".45"/>
+    </g>}
+  </svg>
+  <figcaption>{names.map((name,i)=><span style={'--dot:'+['#438af9','#21bfaf','#ffb531','#9083f9','#f97316','#438af9'][i]}>{name.toLowerCase()}</span>)}</figcaption>
+</figure>
+<style>
+  .fleet { margin:0 auto; width:100%; max-width:1000px; container-type:inline-size; }
+  svg { display:block; width:100%; }
+  figcaption { display:grid; grid-template-columns:repeat(var(--count),minmax(0,1fr)); gap:6px; margin:6px 0 0; text-align:center; }
+  span { font-size:clamp(.75rem,2cqw,1rem); text-transform:capitalize; font-weight:500; }
+  @container(max-width:520px) {
+    figcaption { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; }
+    span::before { content:''; display:inline-block; margin-right:5px; width:8px; height:8px; background:var(--dot); clip-path:polygon(0 0,100% 100%,0 100%); }
+  }
+</style>

@@ -3,49 +3,136 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import PageDiagram from './PageDiagram.astro';
+import Walkthrough from './Walkthrough.astro';
+import EvidenceRecord from './EvidenceRecord.astro';
+import DeveloperStart from './DeveloperStart.astro';
+import Gen2Architecture from './Gen2Architecture.astro';
+import NodeArchitecture from './NodeArchitecture.astro';
+import SafetyJourney from './SafetyJourney.astro';
+import MarketIllustration from './MarketIllustration.astro';
+import SolutionScene from './SolutionScene.astro';
 import type { Locale } from '../i18n/content';
-interface Card { title: string; text: string; status?: string }
-interface Props { lang: Locale; eyebrow: string; title: string; intro: string; cards: Card[]; statement: string; diagram?: 'flow'|'kernel'|'sdk'|'network'; }
-const { lang, eyebrow, title, intro, cards, statement } = Astro.props;
-const path = Astro.url.pathname.split('/').slice(2).filter(Boolean).join('/');
-const isRoadmap = eyebrow.includes('ROADMAP');
-const cardLinks:Record<string,string[]> = {
-  sdks:['sdks/p2p-trading','','',''],
-  developers:['developers/documentation','sdks','developers/open-extension','developers/webmcp'],
-  'developers/documentation':['anatomy','sdks/p2p-trading','developers/open-extension','developers/webmcp'],
-  'developers/open-extension':['developers/documentation','safety-center','anatomy','integrations'],
-  'developers/webmcp':['developers/documentation','developers/open-extension','safety-center','explore-ai'],
-  'safety-center':['anatomy','developers/open-extension','integrations','developers/documentation'],
-  'products/ui-kit':['sdks/p2p-trading','developers/open-extension','safety-center','developers'],
-  'products/sails-market':['sdks/p2p-trading','protocol','integrations','safety-center'],
-  'products/sails-node':['anatomy','developers/open-extension','integrations','roadmap']
-};
-const links = cardLinks[path] ?? [];
-const labels = lang==='pt-BR'
-  ? {explore:'Explorar',source:'Abrir fonte canônica',visual:'modelo visual',timeline:'linha do tempo',now:'AGORA'}
-  : lang==='es'
-  ? {explore:'Explorar',source:'Abrir fuente canónica',visual:'modelo visual',timeline:'línea de tiempo',now:'AHORA'}
-  : {explore:'Explore',source:'Open canonical source',visual:'visual model',timeline:'timeline',now:'NOW'};
-const showSource = path==='sdks'||path==='developers'||path==='developers/documentation'||path==='developers/open-extension'||path==='developers/webmcp'||path==='safety-center';
-const maturity:Record<string,Record<Locale,string>> = {
-  'developers/open-extension':{en:'EXTENSION MODEL','pt-BR':'MODELO DE EXTENSÃO',es:'MODELO DE EXTENSIÓN'},
-  'developers/webmcp':{en:'EXPERIMENTAL WEBSITE SURFACE','pt-BR':'SUPERFÍCIE EXPERIMENTAL DO SITE',es:'SUPERFICIE EXPERIMENTAL DEL SITIO'},
-  'safety-center':{en:'CURRENT PRINCIPLES','pt-BR':'PRINCÍPIOS ATUAIS',es:'PRINCIPIOS ACTUALES'},
-  'products/ui-kit':{en:'RESEARCH / DIRECTION','pt-BR':'PESQUISA / DIREÇÃO',es:'INVESTIGACIÓN / DIRECCIÓN'},
-  'products/sails-market':{en:'REFERENCE PRODUCT','pt-BR':'PRODUTO DE REFERÊNCIA',es:'PRODUCTO DE REFERENCIA'},
-  'products/sails-node':{en:'IMPLEMENTATION-DEPENDENT / DIRECTION','pt-BR':'DEPENDENTE DA IMPLEMENTAÇÃO / DIREÇÃO',es:'DEPENDIENTE DE IMPLEMENTACIÓN / DIRECCIÓN'}
-};
-const pageMaturity = maturity[path]?.[lang];
+import { localize, type Page, type PageSlug } from '../i18n/pages';
+import { resource, stage } from '../i18n/resources';
+import '../styles/guide.css';
+
+interface Props { lang:Locale; path:PageSlug; page:Page }
+const {lang,path,page}=Astro.props;
+const {title,eyebrow,intro,heading,statement,scene,cards}=page;
+const links=[page.primary,page.secondary].map(key=>resource(key,lang,heading));
+if(scene==='integrations') links[0]={...links[0],url:'#records-title'};
+if(scene==='safety') links[0]={...links[0],url:'#report-vulnerability'};
+const prompts=path==='explore-ai';
+const tools=path==='developers/webmcp';
+const roadmap=path==='roadmap';
+const tour=path==='anatomy'||path==='products/sails-market';
+const copy=localize(['Copy question','Copiar pergunta','Copiar pregunta'],lang);
+const copied=localize(['Copied','Copiado','Copiado'],lang);
+const manual=localize(['Select and copy the text','Selecione e copie o texto','Selecciona y copia el texto'],lang);
+const note=tools?localize(['Read only','Somente leitura','Solo lectura'],lang)
+  : path==='products/sails-market' ? localize(['Illustration only. No real funds.','Exemplo ilustrativo, sem fundos reais.','Ejemplo ilustrativo, sin fondos reales.'],lang)
+  : scene==='kit' ? stage('research',lang) : '';
+const next=resource(({anatomy:'developers/documentation',market:'case-studies',sdk:'developers',node:'safety-center',docs:'stable',webmcp:'developers/documentation',safety:'security',developer:'products/sails-node',extension:'integrations',cases:'protocol',agents:'repo',roadmap:'repo',integrations:'developers/open-extension'} as Record<string,string>)[scene]??'anatomy',lang);
 ---
 <BaseLayout lang={lang} title={`${title} | Sails Protocol`} description={intro}>
   <SiteHeader lang={lang} path={path} />
-  <main class="inner">
-    <section class="inner-hero"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{intro}</p>{pageMaturity&&<div class="page-maturity"><i></i><span>{pageMaturity}</span></div>}</section>
-    {isRoadmap ? <section class="roadmap-visual" aria-label={`${title} ${labels.timeline}`}>
-      <div class="roadmap-signal"><span></span><b>{labels.now}</b></div><div class="roadmap-track">{cards.map((card,i)=><div class:list={['milestone',{done:i===0,current:i===1||i===2}]}><i></i><small>0{i+1}</small><b>{card.title}</b></div>)}</div>
-    </section> : <PageDiagram lang={lang} path={path} title={title} cards={cards} />}
-    <section class:list={['inner-grid',{roadmapGrid:isRoadmap}]}>{cards.map((card,i)=><article><span>0{i+1}</span>{card.status&&<small class:list={{planned:card.status.includes('PLANNED')||card.status.includes('PLANEJADO')||card.status.includes('PLANIFICADO')||card.status.includes('DIRECTION')||card.status.includes('DIREÇÃO')||card.status.includes('DIRECCIÓN'),progress:card.status.includes('PROGRESS')||card.status.includes('PROGRESSO')||card.status.includes('CURSO'),delivered:card.status.includes('DELIVERED')||card.status.includes('ENTREGUE')||card.status.includes('ENTREGADO')||card.status==='CURRENT'||card.status==='ATUAL'||card.status==='ACTUAL'}}>{card.status}</small>}<h2>{card.title}</h2><p>{card.text}</p>{links[i]&&<a class="card-link" href={`/${lang}/${links[i]}/`}>{labels.explore} →</a>}</article>)}</section>
-    <section class="inner-statement"><p>{statement}</p><div class="statement-actions"><a href={`/${lang}/`}>← Sails Protocol</a>{showSource&&<a href="https://github.com/alan-schramm/Sails-Protocol" target="_blank" rel="noreferrer">{labels.source} ↗</a>}</div></section>
+  <main class="guide">
+    <section class:list={['guide-hero',{compact:roadmap}]}>
+      <div>
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p class="guide-intro">{intro}</p>
+        <div class="guide-links">
+          {links.map(({url,name,arrow})=><a href={url}>{name} <span aria-hidden="true">{arrow}</span></a>)}
+        </div>
+        {note&&<small class="guide-note">{note}</small>}
+      </div>
+      {path==='case-studies/satsails-wallet'?<SolutionScene audience="wallets"/>:<PageDiagram scene={scene}/>}
+    </section>
+    {scene==='integrations' && <EvidenceRecord lang={lang}/>}
+    {path==='developers/documentation' && <DeveloperStart lang={lang}/>}
+    {path==='developers/documentation' && <Gen2Architecture lang={lang}/>}
+    {path==='products/sails-node' && <section class="guide-body"><NodeArchitecture lang={lang} productLink={false}/></section>}
+    {path==='safety-center' && <SafetyJourney lang={lang}/>}
+    {path==='case-studies' && <section class="guide-body case-previews">
+      <h2>{localize(['Explore the reference applications','Explore as aplicações de referência','Explora las aplicaciones de referencia'],lang)}</h2>
+      <div class="reference-preview-grid">
+        {cards.map((card,index)=><article>
+          <div class="reference-preview-art">
+            {index===0?<MarketIllustration lang={lang}/>:<SolutionScene audience="wallets"/>}
+          </div>
+          <div class="reference-preview-copy">
+            <p class="eyebrow">{localize(['Reference application','Aplicação de referência','Aplicación de referencia'],lang)}</p>
+            <h3>{card.title}</h3><p>{card.text}</p>
+            <a href={resource(card.link,lang).url}>{localize(['Read the case study','Ler caso de estudo','Leer caso de estudio'],lang)} →</a>
+          </div>
+        </article>)}
+      </div>
+    </section>}
+    {path==='case-studies'||path==='safety-center'?null:tour ? <Walkthrough lang={lang} cards={cards} market={scene==='market'} heading={heading}/> :
+      <section id="details" class="guide-body">
+        <h2>{scene==='integrations'?localize(['Additional capabilities','Outras capacidades','Otras capacidades'],lang):heading}</h2>
+        <div class:list={['guide-list',{timeline:roadmap,commands:tools,channels:scene==='integrations'}]}>
+          {(scene==='integrations'?cards.slice(3):cards).map(({status,link,title,text},i)=>{
+            const destination=link ? resource(link,lang) : null;
+            return <article>
+              <div class="guide-meta">
+                <span>0{i+1}</span>
+                {status && <small class={status}>{stage(status,lang)}</small>}
+              </div>
+              <div class="guide-copy">
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+              {destination && <div class="guide-path">
+                {prompts && <button type="button" data-prompt={text+'\n'+destination.url} data-copied={copied} data-manual={manual} aria-live="polite" hidden>{copy}</button>}
+                <a href={destination.url}>{destination.name} {destination.arrow}</a>
+              </div>}
+            </article>
+          })}
+        </div>
+      </section>
+    }
+    {path!=='safety-center' && <section class="guide-close">
+      <p>{statement}</p>
+      {path.startsWith('case-studies/')?<a href={resource('case-studies',lang).url}>{localize(['All case studies','Todos os casos de estudo','Todos los casos de estudio'],lang)} →</a>:<a href={next.url}>{next.name} {next.arrow}</a>}
+    </section>}
   </main>
-  <SiteFooter />
+  <SiteFooter/>
 </BaseLayout>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-prompt]').forEach(button=>{
+    button.hidden=false;
+    const original=button.textContent;
+    let reset:number;
+    button.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(button.dataset.prompt!);
+        button.textContent=button.dataset.copied!;
+      }catch{
+        const area=document.createElement('textarea');
+        area.readOnly=true;
+        area.value=button.dataset.prompt!;
+        area.setAttribute('aria-label',button.dataset.manual!);
+        button.closest('article')!.querySelector('.guide-copy')!.append(area);
+        area.select();
+        area.onblur=()=>area.remove();
+        button.textContent=button.dataset.manual!;
+      }
+      clearTimeout(reset);
+      reset=window.setTimeout(()=>button.textContent=original,2400);
+    });
+  });
+</script>
+<style>
+  .reference-preview-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+  .reference-preview-grid article {border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .reference-preview-art {display:grid;place-items:center;min-height:280px;height:clamp(280px,26vw,350px);padding:24px;background:var(--canvas)}
+  .reference-preview-art :global(.market-art) {width:100%;max-width:500px}
+  .reference-preview-art :global(.illustration) {max-width:460px}
+  .reference-preview-copy {padding:24px}
+  .reference-preview-copy h3 {font-size:1.5rem;margin:8px 0}
+  .reference-preview-copy p:not(.eyebrow) {color:var(--muted);line-height:1.6}
+  .reference-preview-copy a {color:var(--blue);display:inline-flex;align-items:center;min-height:44px}
+  @media(max-width:760px){.reference-preview-grid {grid-template-columns:1fr}.reference-preview-art {height:auto;min-height:0;padding:14px}}
+</style>

@@ -1,0 +1,56 @@
+---
+import type {Locale} from '../i18n/content';
+import {localize} from '../i18n/pages';
+import {resource} from '../i18n/resources';
+interface Props {lang:Locale}
+const {lang}=Astro.props;
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+const tracks=[
+  {title:t(['Integrate the published SDK','Integre o SDK publicado','Integra el SDK publicado']),status:'TypeScript · 0.2.0',body:t(['Use the standalone starter to inspect the published package, schemas and API examples. Check compatibility with the target node.','Use o starter independente para consultar o pacote publicado, os esquemas e exemplos da API. Confira a compatibilidade com o nó de destino.','Usa el starter independiente para consultar el paquete publicado, los esquemas y ejemplos de API. Comprueba la compatibilidad con el nodo de destino.']),key:'starter'},
+  {title:t(['Review earlier experiments','Consulte os experimentos anteriores','Consulta los experimentos anteriores']),status:t(['Historical laboratory','Laboratório histórico','Laboratorio histórico']),body:t(['Read the earlier simple-wallet flow as historical evidence using disposable test identities in an isolated environment.','Consulte o fluxo anterior do simple-wallet como evidência histórica de laboratório, com identidades de teste descartáveis e ambiente isolado.','Consulta el flujo anterior de simple-wallet como prueba histórica de laboratorio, con identidades de prueba desechables y un entorno aislado.']),key:'example'}
+];
+const command='npm install @satsails/p2p-trading-sdk@0.2.0';
+const copy=t(['Copy command','Copiar comando','Copiar comando']);
+const copied=t(['Copied','Copiado','Copiado']);
+---
+<section class="guide-body developer-start">
+  <h2>{t(['Get started with the SDK','Comece pelo SDK','Empieza con el SDK'])}</h2>
+  <div class="package">
+    <div><p class="eyebrow">{t(['Published package','Pacote publicado','Paquete publicado'])}</p><h3>P2P Trading SDK</h3></div>
+    <div class="command"><code>{command}</code><button data-command={command} data-done={copied}>{copy}</button></div>
+  </div>
+  <div class="tracks">
+    {tracks.map(({title,status,body,key})=><article>
+      <small>{status}</small><h3>{title}</h3><p>{body}</p><a href={resource(key,lang).url}>{resource(key,lang).name} ↗</a>
+    </article>)}
+  </div>
+</section>
+<style>
+  .package {display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:28px}
+  h3 {font-size:1.2rem;margin:8px 0 12px}
+  .package h3,.package p {margin:0}
+  .command {background:var(--canvas);border:1px solid var(--line);display:flex;gap:16px;padding:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:8px;min-width:0}
+  code {overflow-wrap:anywhere;font-size:.9rem;color:var(--blue);user-select:all}
+  button {background:var(--control);color:var(--text);border:0;border-radius:6px;min-height:44px;padding:8px 12px;cursor:pointer;font:inherit}
+  .tracks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+  article {border-top:1px solid var(--line);padding-top:22px;display:flex;flex-direction:column}
+  small {color:var(--orange);font-size:.8125rem}
+  article p {font-size:1rem;color:var(--muted);line-height:1.6;margin:0 0 14px}
+  article a {margin-top:auto;color:var(--blue);min-height:44px;display:flex;align-items:center}
+  @media(max-width:820px){.package,.tracks {grid-template-columns:1fr}.package {padding:16px}}
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-command]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(button.dataset.command!);
+        const original=button.textContent;
+        button.textContent=button.dataset.done!;
+        setTimeout(()=>button.textContent=original,1800);
+      }catch{
+        const code=button.previousElementSibling;
+        if(code){const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range)}
+      }
+    });
+  });
+</script>

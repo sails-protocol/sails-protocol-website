@@ -1,57 +1,191 @@
 ---
+import Seascape from './Seascape.astro';
+import TradeRoute from './TradeRoute.astro';
+import PageDiagram from './PageDiagram.astro';
+import Gen2Architecture from './Gen2Architecture.astro';
+import { localize } from '../i18n/pages';
+import { resource } from '../i18n/resources';
+import '../styles/guide.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import type { Locale } from '../i18n/content';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
-const github = 'https://github.com/alan-schramm/Sails-Protocol';
+const github = 'https://github.com/sails-protocol/Sails-Protocol';
 const c = {
   en: {
-    eyebrow:'FIRST DEVELOPER PRODUCT',status:'CURRENT',package:'PACKAGE',title:'Sails P2P Trading SDK',intro:'Add interoperable P2P market coordination to a wallet, fintech or web platform while preserving its keys, signing stack, settlement choices and user experience.',docs:'Read documentation',source:'View source',problemLabel:'THE MARKET PROBLEM',problem:'Open custody does not create an open market.',problemText:'Keys may be portable while offers, counterparties, negotiation and economic history remain confined to each application. Every product then rebuilds discovery, messaging, evidence and settlement coordination around its own private market.',isolated:'ISOLATED MARKET',surfaces:['WALLET MARKET','FINTECH MARKET','WEB MARKET'],shiftLabel:'WHAT CHANGES',shift:'From a private feature to a shared coordination surface.',shiftText:'The SDK gives applications common economic semantics for expressing intent, discovering compatible opportunities, negotiating terms and coordinating settlement outside the protocol. Each participant declares what it actually supports.',flowLabel:'COORDINATION FLOW',visualTitle:'One SDK. Six explicit coordination stages.',visualText:'Sails coordinates the agreement lifecycle. Wallets and providers keep custody, signing and execution.',entries:['Wallet','Fintech','Web platform'],stages:['Express intent','Discover opportunities','Negotiate terms','Match capabilities','Coordinate settlement','Record outcomes'],demonstrated:'DEMONSTRATED',direction:'DIRECTION',rails:[['Bitcoin multisig','DEMONSTRATED'],['WDK USDT EVM','DEMONSTRATED'],['Arkade / VTXO','DEMONSTRATED'],['Lightning','INDEPENDENT MATURITY'],['Liquid','DIRECTION'],['Spark','DIRECTION']],integrationLabel:'INTEGRATION',implement:'What an integrator connects',implementText:'Adopt the smallest correct surface for the product. The application publishes only the assets, rails and behaviors it can actually execute.',steps:['Install @satsails/p2p-trading-sdk','Declare supported capabilities','Connect wallet and signing adapters','Connect settlement or provider adapters','Map the interface to the trade lifecycle','Validate evidence and failure paths'],controlLabel:'CONTROL STAYS LOCAL',control:'What the application controls',controlText:'Sails defines coordination semantics. The integrating product remains responsible for the surfaces below.',controls:['Custody and keys','Signing policy','Supported assets','Settlement rails','Liquidity sources','Interface and compliance'],boundary:'The SDK is coordination infrastructure. It does not become any of these systems.',nots:['NOT A WALLET','NOT AN EXCHANGE','NOT A BANK','NOT A LIQUIDITY PROVIDER','NOT A SETTLEMENT RAIL','NOT A NEW BLOCKCHAIN'],marketLabel:'OPEN MARKET PARTICIPATION',liquidity:'Make participant liquidity discoverable across compatible markets.',liquidityText:'A conformant wallet or service can publish and discover compatible opportunities across participating surfaces. Participants and providers supply the liquidity. Sails gives them a shared language for discovery, negotiation and attributable outcomes.',discovery:'MARKET COORDINATION',nodes:['WALLET','MARKET','FINTECH','WEB','AGENT','PROVIDER'],directionLabel:'RESEARCH / DIRECTION',portable:'Portable history is a protocol direction.',portableText:'The goal is for attributable evidence and reputation context to move with the user across compatible interfaces. This remains a direction under development, not a claim of universal portability today.',close:'Keep the product. Open the market.',closeText:'Start with the current TypeScript implementation and integrate only the capabilities your application can support.',tags:['NON-CUSTODIAL','MODULAR','INTEROPERABLE']
+    eyebrow:'FIRST DEVELOPER PRODUCT',
+    title:'Sails P2P Trading SDK',
+    docs:'Read documentation',
+    source:'View source',
+    flowLabel:'COORDINATION FLOW',
+    visualTitle:"From finding an offer to verifying the outcome.",
+    visualText:"The SDK coordinates the trade. The wallet signs and the network settles. Each test covers a specific environment.",
+    entries:['Wallet','Fintech','Web platform'],
+    stages:['Express intent','Discover opportunities','Negotiate terms','Match capabilities','Coordinate settlement','Record outcomes'],
+    rails:[["Bitcoin multisig","Mainnet rehearsal"],["WDK USDT EVM","Testnet"],["Arkade / VTXO","Testnet · closed to new offers"],["Lightning","Separate validation"],["Liquid · Spark","Under study"]],
+    integrationLabel:'INTEGRATION',
+    implement:'What an integrator connects',
+    implementText:"Choose the operations your app can execute and test what happens when a payment fails or a user leaves.",
+    steps:['Install @satsails/p2p-trading-sdk','Declare supported capabilities','Connect wallet and signing adapters','Connect settlement or provider adapters','Map the interface to the trade lifecycle','Validate evidence and failure paths'],
+    controlLabel:'CONTROL STAYS LOCAL',
+    control:'What the application controls',
+    controlText:"Your team defines how the app handles approvals and which assets and providers it supports.",
+    controls:['Custody and keys','Signing policy','Supported assets','Settlement rails','Liquidity sources','Interface and compliance'],
+    boundary:"The SDK coordinates the agreement. It cannot move funds on its own.",
+    marketLabel:'OPEN MARKET PARTICIPATION',
+    liquidity:"An offer can reach another app.",
+    liquidityText:"A seller publishes an offer through a web market. A wallet can display it when the markets share discovery and their rules allow it. Availability depends on participating buyers and sellers.",
+    nodes:['WALLET','MARKET','FINTECH','WEB','AGENT','PROVIDER'],
+    directionLabel:'RESEARCH / DIRECTION',
+    portable:"What if your history could travel with you?",
+    portableText:"The goal is to let people present verifiable trade records in another app. The receiving app would decide which records it trusts. Portable reputation is under study.",
+    close:"See what you can test today.",
+    closeText:"Use the integration guides and check the evidence for your network."
   },
   'pt-BR': {
-    eyebrow:'PRIMEIRO PRODUTO PARA DESENVOLVEDORES',status:'ATUAL',package:'PACOTE',title:'Sails P2P Trading SDK',intro:'Adicione coordenação de mercado P2P interoperável a uma wallet, fintech ou plataforma web, preservando chaves, assinatura, opções de liquidação e experiência do usuário.',docs:'Ler documentação',source:'Ver código-fonte',problemLabel:'O PROBLEMA DE MERCADO',problem:'Custódia aberta não cria um mercado aberto.',problemText:'As chaves podem ser portáteis enquanto ofertas, contrapartes, negociação e histórico econômico continuam presos em cada aplicação. Cada produto acaba reconstruindo descoberta, mensageria, evidências e coordenação de liquidação dentro do próprio mercado privado.',isolated:'MERCADO ISOLADO',surfaces:['MERCADO DA WALLET','MERCADO DA FINTECH','MERCADO WEB'],shiftLabel:'O QUE MUDA',shift:'De uma função privada para uma superfície compartilhada de coordenação.',shiftText:'O SDK oferece semânticas econômicas comuns para expressar intenção, descobrir oportunidades compatíveis, negociar termos e coordenar a liquidação fora do protocolo. Cada participante declara apenas o que realmente suporta.',flowLabel:'FLUXO DE COORDENAÇÃO',visualTitle:'Um SDK. Seis estágios explícitos de coordenação.',visualText:'O Sails coordena o ciclo do acordo. Wallets e provedores mantêm custódia, assinatura e execução.',entries:['Wallet','Fintech','Plataforma web'],stages:['Expressar intenção','Descobrir oportunidades','Negociar termos','Combinar capacidades','Coordenar liquidação','Registrar resultados'],demonstrated:'DEMONSTRADO',direction:'DIREÇÃO',rails:[['Bitcoin multisig','DEMONSTRADO'],['WDK USDT EVM','DEMONSTRADO'],['Arkade / VTXO','DEMONSTRADO'],['Lightning','MATURIDADE INDEPENDENTE'],['Liquid','DIREÇÃO'],['Spark','DIREÇÃO']],integrationLabel:'INTEGRAÇÃO',implement:'O que o integrador conecta',implementText:'Adote a menor superfície correta para o produto. A aplicação publica somente os ativos, trilhos e comportamentos que consegue executar.',steps:['Instalar @satsails/p2p-trading-sdk','Declarar capacidades suportadas','Conectar adaptadores de wallet e assinatura','Conectar adaptadores de liquidação ou provedores','Mapear a interface ao ciclo do trade','Validar evidências e caminhos de falha'],controlLabel:'O CONTROLE CONTINUA LOCAL',control:'O que a aplicação controla',controlText:'O Sails define as semânticas de coordenação. O produto integrado continua responsável pelas superfícies abaixo.',controls:['Custódia e chaves','Política de assinatura','Ativos suportados','Trilhos de liquidação','Fontes de liquidez','Interface e conformidade'],boundary:'O SDK é infraestrutura de coordenação. Ele não se transforma em nenhum destes sistemas.',nots:['NÃO É WALLET','NÃO É EXCHANGE','NÃO É BANCO','NÃO É PROVEDOR DE LIQUIDEZ','NÃO É TRILHO DE LIQUIDAÇÃO','NÃO É UMA NOVA BLOCKCHAIN'],marketLabel:'PARTICIPAÇÃO NO MERCADO ABERTO',liquidity:'Torne a liquidez dos participantes descobrível entre mercados compatíveis.',liquidityText:'Uma wallet ou serviço compatível pode publicar e descobrir oportunidades entre superfícies participantes. A liquidez vem dos participantes e provedores. O Sails oferece uma linguagem comum para descoberta, negociação e resultados atribuíveis.',discovery:'COORDENAÇÃO DE MERCADO',nodes:['WALLET','MERCADO','FINTECH','WEB','AGENTE','PROVEDOR'],directionLabel:'PESQUISA / DIREÇÃO',portable:'Histórico portável é uma direção do protocolo.',portableText:'O objetivo é permitir que evidências atribuíveis e contexto de reputação acompanhem o usuário entre interfaces compatíveis. Isso ainda é uma direção em desenvolvimento, não uma promessa de portabilidade universal hoje.',close:'Mantenha o produto. Abra o mercado.',closeText:'Comece pela implementação TypeScript atual e integre somente as capacidades que sua aplicação consegue suportar.',tags:['NÃO CUSTODIAL','MODULAR','INTEROPERÁVEL']
+    eyebrow:'PRIMEIRO PRODUTO PARA DESENVOLVEDORES',
+    title:'Sails P2P Trading SDK',
+    docs:'Ler documentação',
+    source:'Ver código-fonte',
+    flowLabel:'FLUXO DE COORDENAÇÃO',
+    visualTitle:"Da busca pela oferta à verificação do resultado.",
+    visualText:"O SDK coordena a negociação. A carteira assina e a rede liquida. Cada teste cobre um ambiente específico.",
+    entries:['Carteira','Fintech','Plataforma web'],
+    stages:['Indicar o que deseja negociar','Encontrar ofertas','Combinar condições','Verificar compatibilidade','Coordenar a liquidação','Registrar o resultado'],
+    rails:[["Bitcoin multisig","Ensaio na rede principal"],["WDK USDT EVM","Rede de testes"],["Arkade / VTXO","Testes · sem novas ofertas"],["Lightning","Validação independente"],["Liquid · Spark","Em estudo"]],
+    integrationLabel:'INTEGRAÇÃO',
+    implement:'O que o integrador conecta',
+    implementText:"Escolha as operações que seu aplicativo consegue executar. Teste o que acontece quando o pagamento falha ou o usuário sai.",
+    steps:['Instalar @satsails/p2p-trading-sdk','Declarar as operações disponíveis','Conectar os adaptadores de carteira e assinatura','Configurar os provedores de liquidação','Mostrar cada etapa da negociação na interface','Verificar comprovantes e testar falhas'],
+    controlLabel:'O CONTROLE CONTINUA LOCAL',
+    control:'O que a aplicação controla',
+    controlText:"Sua equipe define como o aplicativo solicita aprovações e quais ativos e provedores aceita.",
+    controls:['Custódia e chaves','Política de assinatura','Ativos aceitos','Redes de liquidação','Fontes de liquidez','Interface e conformidade'],
+    boundary:"O SDK coordena o acordo. Ele não movimenta fundos por conta própria.",
+    marketLabel:'PARTICIPAÇÃO NO MERCADO ABERTO',
+    liquidity:"Uma oferta pode chegar a outro aplicativo.",
+    liquidityText:"Uma pessoa anuncia a venda de bitcoin na web. Outra carteira pode mostrar a oferta se os mercados compartilharem a busca e suas regras permitirem. A liquidez depende de compradores e vendedores.",
+    nodes:['CARTEIRA','MERCADO','FINTECH','WEB','AGENTE','PROVEDOR'],
+    directionLabel:'PESQUISA / DIREÇÃO',
+    portable:"E se o histórico acompanhasse você?",
+    portableText:"O objetivo é permitir que uma pessoa apresente registros verificáveis em outra carteira. A carteira de destino decidiria em quais registros confiar. A reputação portátil está em estudo.",
+    close:"Confira o que você pode testar hoje.",
+    closeText:"Consulte os guias de integração e confira as evidências da rede escolhida."
   },
   es: {
-    eyebrow:'PRIMER PRODUCTO PARA DESARROLLADORES',status:'ACTUAL',package:'PAQUETE',title:'Sails P2P Trading SDK',intro:'Añade coordinación de mercado P2P interoperable a una wallet, fintech o plataforma web, preservando claves, firma, opciones de liquidación y experiencia de usuario.',docs:'Leer documentación',source:'Ver código fuente',problemLabel:'EL PROBLEMA DE MERCADO',problem:'La custodia abierta no crea un mercado abierto.',problemText:'Las claves pueden ser portátiles mientras las ofertas, contrapartes, negociación e historial económico siguen atrapados en cada aplicación. Cada producto termina reconstruyendo descubrimiento, mensajería, evidencias y coordinación de liquidación dentro de su propio mercado privado.',isolated:'MERCADO AISLADO',surfaces:['MERCADO DE WALLET','MERCADO FINTECH','MERCADO WEB'],shiftLabel:'QUÉ CAMBIA',shift:'De una función privada a una superficie compartida de coordinación.',shiftText:'El SDK ofrece semánticas económicas comunes para expresar intención, descubrir oportunidades compatibles, negociar términos y coordinar la liquidación fuera del protocolo. Cada participante declara solo lo que realmente admite.',flowLabel:'FLUJO DE COORDINACIÓN',visualTitle:'Un SDK. Seis etapas explícitas de coordinación.',visualText:'Sails coordina el ciclo del acuerdo. Wallets y proveedores mantienen custodia, firma y ejecución.',entries:['Wallet','Fintech','Plataforma web'],stages:['Expresar intención','Descubrir oportunidades','Negociar términos','Combinar capacidades','Coordinar liquidación','Registrar resultados'],demonstrated:'DEMOSTRADO',direction:'DIRECCIÓN',rails:[['Bitcoin multisig','DEMOSTRADO'],['WDK USDT EVM','DEMOSTRADO'],['Arkade / VTXO','DEMOSTRADO'],['Lightning','MADUREZ INDEPENDIENTE'],['Liquid','DIRECCIÓN'],['Spark','DIRECCIÓN']],integrationLabel:'INTEGRACIÓN',implement:'Lo que conecta el integrador',implementText:'Adopta la menor superficie correcta para el producto. La aplicación publica solamente los activos, redes y comportamientos que puede ejecutar.',steps:['Instalar @satsails/p2p-trading-sdk','Declarar capacidades compatibles','Conectar adaptadores de wallet y firma','Conectar adaptadores de liquidación o proveedores','Mapear la interfaz al ciclo del trade','Validar evidencias y rutas de fallo'],controlLabel:'EL CONTROL SIGUE SIENDO LOCAL',control:'Lo que controla la aplicación',controlText:'Sails define las semánticas de coordinación. El producto integrado sigue siendo responsable de las superficies siguientes.',controls:['Custodia y claves','Política de firma','Activos compatibles','Redes de liquidación','Fuentes de liquidez','Interfaz y cumplimiento'],boundary:'El SDK es infraestructura de coordinación. No se convierte en ninguno de estos sistemas.',nots:['NO ES WALLET','NO ES EXCHANGE','NO ES BANCO','NO ES PROVEEDOR DE LIQUIDEZ','NO ES RED DE LIQUIDACIÓN','NO ES UNA NUEVA BLOCKCHAIN'],marketLabel:'PARTICIPACIÓN EN EL MERCADO ABIERTO',liquidity:'Haz que la liquidez de los participantes sea descubrible entre mercados compatibles.',liquidityText:'Una wallet o servicio compatible puede publicar y descubrir oportunidades entre superficies participantes. La liquidez proviene de participantes y proveedores. Sails ofrece un lenguaje común para descubrimiento, negociación y resultados atribuibles.',discovery:'COORDINACIÓN DE MERCADO',nodes:['WALLET','MERCADO','FINTECH','WEB','AGENTE','PROVEEDOR'],directionLabel:'INVESTIGACIÓN / DIRECCIÓN',portable:'El historial portátil es una dirección del protocolo.',portableText:'El objetivo es permitir que las evidencias atribuibles y el contexto de reputación acompañen al usuario entre interfaces compatibles. Esto sigue siendo una dirección en desarrollo, no una promesa de portabilidad universal actual.',close:'Mantén el producto. Abre el mercado.',closeText:'Comienza con la implementación TypeScript actual e integra solamente las capacidades que tu aplicación puede admitir.',tags:['NO CUSTODIAL','MODULAR','INTEROPERABLE']
+    eyebrow:'PRIMER PRODUCTO PARA DESARROLLADORES',
+    title:'Sails P2P Trading SDK',
+    docs:'Leer documentación',
+    source:'Ver código fuente',
+    flowLabel:'FLUJO DE COORDINACIÓN',
+    visualTitle:"De la búsqueda de una oferta a la verificación del resultado.",
+    visualText:"El SDK coordina la operación. La billetera firma y la red liquida. Cada prueba cubre un entorno específico.",
+    entries:['Billetera','Fintech','Plataforma web'],
+    stages:['Indicar qué se quiere negociar','Buscar ofertas','Acordar condiciones','Comprobar compatibilidad','Coordinar la liquidación','Registrar el resultado'],
+    rails:[["Bitcoin multisig","Ensayo en la red principal"],["WDK USDT EVM","Red de pruebas"],["Arkade / VTXO","Pruebas · sin nuevas ofertas"],["Lightning","Validación independiente"],["Liquid · Spark","En estudio"]],
+    integrationLabel:'INTEGRACIÓN',
+    implement:'Lo que conecta el integrador',
+    implementText:"Elige las operaciones que tu aplicación puede ejecutar. Comprueba qué ocurre si falla el pago o el usuario sale.",
+    steps:['Instalar @satsails/p2p-trading-sdk','Declarar las operaciones disponibles','Conectar adaptadores de billetera y firma','Configurar proveedores de liquidación','Mostrar cada etapa de la operación en la interfaz','Comprobar los registros y probar fallos'],
+    controlLabel:'EL CONTROL SIGUE SIENDO LOCAL',
+    control:'Lo que controla la aplicación',
+    controlText:"Tu equipo define cómo se solicitan las aprobaciones y qué activos y proveedores admite la aplicación.",
+    controls:['Custodia y claves','Política de firma','Activos compatibles','Redes de liquidación','Fuentes de liquidez','Interfaz y cumplimiento'],
+    boundary:"El SDK coordina el acuerdo. No puede mover fondos por sí solo.",
+    marketLabel:'PARTICIPACIÓN EN EL MERCADO ABIERTO',
+    liquidity:"Una oferta puede llegar a otra aplicación.",
+    liquidityText:"Una persona publica una oferta en un mercado web. Una billetera puede mostrarla si los mercados comparten la búsqueda y sus reglas lo permiten. La liquidez depende de compradores y vendedores.",
+    nodes:['BILLETERA','MERCADO','FINTECH','WEB','AGENTE','PROVEEDOR'],
+    directionLabel:'INVESTIGACIÓN / DIRECCIÓN',
+    portable:"¿Y si tu historial pudiera acompañarte?",
+    portableText:"El objetivo es que una persona pueda presentar registros verificables en otra billetera. La billetera de destino decidiría en qué registros confiar. La reputación portátil sigue en estudio.",
+    close:"Consulta qué puedes probar hoy.",
+    closeText:"Consulta las guías de integración y los resultados de las pruebas en la red elegida."
   }
 }[lang];
-const problemAria = lang==='pt-BR' ? 'Três mercados isolados em aplicações diferentes' : lang==='es' ? 'Tres mercados aislados en aplicaciones diferentes' : 'Three isolated markets in different applications';
+const start = {
+  en: {
+    title:'Try the SDK in development',
+    intro:'Use the TypeScript SDK to publish offers, negotiate terms and track trades inside your application. Your wallet controls signing. Check support for your asset, network, payment method and SDK version before integrating.',
+    example:'Bitcoin escrow · OpenSettlement', exampleNote:'Explore client.settlement.gen2 in the same SDK and its current release and validation status.',
+    starter:'Test in a separate app', starterNote:'Try the published package in a standalone Next.js project. Network examples require a compatible node.',
+    guide:'Integration guide', guideNote:'Check the API, wallet requirements and the limits of each supported operation.'
+  },
+  'pt-BR': {
+    title:'Teste o SDK em desenvolvimento',
+    intro:'Use o SDK TypeScript para publicar ofertas, negociar condições e acompanhar operações no seu aplicativo. Sua carteira controla as assinaturas. Antes de integrar, confira o suporte ao ativo, à rede e ao meio de pagamento na versão escolhida.',
+    example:'Escrow Bitcoin · OpenSettlement', exampleNote:'Conheça client.settlement.gen2 dentro do mesmo SDK e seu estágio de publicação e homologação.',
+    starter:'Testar em um app separado', starterNote:'Use o pacote publicado em um projeto Next.js independente. Os exemplos de rede exigem um nó compatível.',
+    guide:'Guia de integração', guideNote:'Consulte a API, os requisitos da carteira e os limites de cada operação compatível.'
+  },
+  es: {
+    title:'Prueba el SDK en desarrollo',
+    intro:'Usa el SDK de TypeScript para publicar ofertas, negociar condiciones y seguir operaciones en tu aplicación. Tu billetera controla las firmas. Antes de integrar, comprueba qué activos, redes y métodos de pago admite la versión elegida.',
+    example:'Escrow Bitcoin · OpenSettlement', exampleNote:'Conoce client.settlement.gen2 dentro del mismo SDK y su estado de publicación y validación.',
+    starter:'Probar en otra aplicación', starterNote:'Usa el paquete publicado en un proyecto Next.js independiente. Los ejemplos de red requieren un nodo compatible.',
+    guide:'Guía de integración', guideNote:'Consulta la API, los requisitos de la billetera y los límites de cada operación compatible.'
+  }
+}[lang];
+const examples = [
+  [start.example,start.exampleNote,'#gen2'],
+  [start.starter,start.starterNote,'https://github.com/sails-protocol/sails-integration-starter'],
+  [start.guide,start.guideNote,github + '/blob/main/docs/SDK_GUIDE.md']
+];
+const ready=localize(['Published package for development. Production use requires separate validation.','Pacote publicado para desenvolvimento. O uso em produção exige validação própria.','Paquete publicado para desarrollo. El uso en producción requiere una validación aparte.'],lang);
+const install=localize(['Install with npm','Instalar com npm','Instalar con npm'],lang);
+const proof=resource('integrations',lang);
 ---
-<BaseLayout lang={lang} title={`${c.title} | Sails Protocol`} description={c.intro}>
+<BaseLayout lang={lang} title={`${c.title} | Sails Protocol`} description={start.intro}>
   <SiteHeader lang={lang} path="sdks/p2p-trading" />
   <main class="p2p-page">
     <section class="p2p-hero">
-      <p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p>{c.intro}</p>
-      <div class="p2p-package"><span>{c.status}</span><small>{c.package}</small><code>@satsails/p2p-trading-sdk</code></div>
-      <div class="p2p-actions"><a class="primary" href={`/${lang}/developers/documentation/`}>{c.docs} ↓</a><a href={github} target="_blank" rel="noreferrer">{c.source} ↗</a></div>
-      <div class="p2p-tags">{c.tags.map(tag=><span>{tag}</span>)}</div>
+      <div>
+        <p class="eyebrow">{c.eyebrow}</p>
+        <h1>{c.title}</h1>
+        <p class="guide-intro">{start.intro}</p>
+        <div class="guide-links">
+          <a class="primary" href="#start">{localize(['Try the SDK','Testar o SDK','Probar el SDK'],lang)} ↓</a>
+          <a href={github+'/tree/main/packages/sails-sdk'}>{c.source} ↗</a>
+        </div>
+        <small class="guide-note">{ready}</small>
+      </div>
+      <PageDiagram scene="bridge"/>
     </section>
-    <section class="p2p-problem">
-      <div><p class="eyebrow">{c.problemLabel}</p><h2>{c.problem}</h2><p>{c.problemText}</p></div>
-      <div class="island-visual isolated-only" aria-label={problemAria}>
-        {c.surfaces.map((surface,index)=><div class={`island island-${index+1}`}><span>{surface}</span><i></i><small>{c.isolated}</small></div>)}
-        <svg viewBox="0 0 640 520" aria-hidden="true"><path d="M80 80L270 218"/><path d="M560 80L370 218"/><path d="M110 440L270 302"/><path d="M320 218v84"/></svg>
-        <div class="isolation-mark"><b>×</b><small>{c.isolated}</small></div>
+    <section id="start" class="sdk-start">
+      <p class="eyebrow">TypeScript · v0.2.0</p>
+      <h2>{start.title}</h2>
+      <p class="install"><span>{install}</span><code>npm install @satsails/p2p-trading-sdk@0.2.0</code></p>
+      <div>
+        {examples.map(([name,description,url]) => <a href={url}><strong>{name} ↗</strong><span>{description}</span></a>)}
       </div>
     </section>
-    <section class="p2p-shift"><p class="eyebrow">{c.shiftLabel}</p><div><h2>{c.shift}</h2><p>{c.shiftText}</p></div></section>
+    <Gen2Architecture lang={lang}/>
     <section class="p2p-flow">
       <div class="flow-heading"><div><p class="eyebrow">{c.flowLabel}</p><h2>{c.visualTitle}</h2></div><p>{c.visualText}</p></div>
-      <div class="sdk-flow-visual revised-flow">
-        <div class="flow-entry">{c.entries.map(entry=><article><small>APPLICATION</small><b>{entry}</b></article>)}</div><div class="flow-arrow" aria-hidden="true">→</div>
-        <div class="sdk-core"><span>Sails</span><b>P2P Trading SDK</b><div>{c.stages.map((stage,i)=><small><i>0{i+1}</i>{stage}</small>)}</div></div><div class="flow-arrow" aria-hidden="true">→</div>
-        <div class="flow-rails">{c.rails.map(([rail,status])=><span><b>{rail}</b><small class:list={{direction:status===c.direction,demonstrated:status===c.demonstrated}}>{status}</small></span>)}</div>
-      </div>
+      <TradeRoute sources={c.entries} stages={c.stages} title="P2P Trading SDK" target={lang==='pt-BR'?'Execução externa':lang==='es'?'Ejecución externa':'External execution'} rails={c.rails}/>
     </section>
     <section class="p2p-details">
       <article><p class="eyebrow">{c.integrationLabel}</p><h2>{c.implement}</h2><p>{c.implementText}</p><ol>{c.steps.map(step=><li>{step}</li>)}</ol></article>
-      <article><p class="eyebrow">{c.controlLabel}</p><h2>{c.control}</h2><p>{c.controlText}</p><div class="control-list">{c.controls.map(item=><span>{item}</span>)}</div><p class="boundary-note">{c.boundary}</p><div class="not-list">{c.nots.map(item=><span>{item}</span>)}</div></article>
+      <article><p class="eyebrow">{c.controlLabel}</p><h2>{c.control}</h2><p>{c.controlText}</p><div class="control-list">{c.controls.map(item=><span>{item}</span>)}</div><p class="boundary-note">{c.boundary}</p></article>
     </section>
-    <section class="liquidity-story"><div><p class="eyebrow">{c.marketLabel}</p><h2>{c.liquidity}</h2><p>{c.liquidityText}</p></div><div class="liquidity-network" aria-hidden="true"><b>{c.discovery}</b>{c.nodes.map((name,i)=><span class={`q${i+1}`}>{name}</span>)}<i></i><i></i><i></i></div></section>
-    <section class="portable-direction"><p class="eyebrow">{c.directionLabel}</p><div><h2>{c.portable}</h2><p>{c.portableText}</p></div><div class="portable-route" aria-hidden="true"><span>WALLET A</span><i>→</i><b>USER EVIDENCE</b><i>→</i><span>WALLET B</span></div></section>
-    <section class="p2p-close"><p>{c.close}</p><small>{c.closeText}</small><div class="p2p-actions"><a href={`/${lang}/developers/documentation/`}>{c.docs} ↓</a><a href={github} target="_blank" rel="noreferrer">GitHub ↗</a></div></section>
+    <section class="liquidity-story"><div><p class="eyebrow">{c.marketLabel}</p><h2>{c.liquidity}</h2><p>{c.liquidityText}</p></div><div class="liquidity-art"><Seascape scene="liquidity"/><p>{c.nodes.join(' · ')}</p></div></section>
+    <section class="portable-direction"><p class="eyebrow">{c.directionLabel}</p><div><h2>{c.portable}</h2><p>{c.portableText}</p></div><div class="liquidity-art"><Seascape scene="history"/><p>Wallet A → {lang==='pt-BR'?'Evidências do usuário':lang==='es'?'Evidencia del usuario':'User evidence'} → Wallet B</p></div></section>
+    <section class="p2p-close"><p>{c.close}</p><small>{c.closeText}</small><div class="p2p-actions"><a href={`/${lang}/developers/documentation/`}>{c.docs} →</a><a href={proof.url}>{proof.name} →</a></div></section>
   </main>
   <SiteFooter />
 </BaseLayout>
+
+<style>
+  .install { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; color:var(--muted); margin:0 0 24px; }
+  .install code { color:var(--blue); overflow-wrap:anywhere; user-select:all; }
+  .sdk-start { border-top:1px solid var(--line); padding-block:clamp(30px,4vw,60px); }
+  .sdk-start h2 { font-size:clamp(1.5rem,3vw,2.25rem); margin:8px 0 24px; }
+  .sdk-start div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .sdk-start a { padding:20px; border:1px solid var(--line); background:var(--surface); border-radius:12px; }
+  .sdk-start span { display:block; margin-top:8px; font-size:.9375rem; line-height:1.55; color:var(--muted); }
+  .sdk-start a:is(:hover,:focus-visible) { border-color:var(--primary); }
+  .sdk-start a:is(:hover,:focus-visible) strong { color:var(--primary); }
+  @media(max-width:840px){.sdk-start div {grid-template-columns:1fr;}}
+</style>

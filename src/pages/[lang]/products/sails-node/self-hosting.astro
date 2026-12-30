@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../../components/SiteHeader.astro';
+import SiteFooter from '../../../../components/SiteFooter.astro';
+import SolutionScene from '../../../../components/SolutionScene.astro';
+import {locales,type Locale} from '../../../../i18n/content';
+import {localize} from '../../../../i18n/pages';
+import '../../../../styles/guide.css';
+export function getStaticPaths(){return locales.map(lang=>({params:{lang}}))}
+const lang=Astro.params.lang as Locale;
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+const official='https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/SELF_HOSTING.md';
+const title=t(['Run your own Sails Node','Execute seu próprio Sails Node','Ejecuta tu propio Sails Node']);
+const intro=t(['Operate the protocol server on Linux, on a VPS, dedicated server or your own hardware. The self-hosting kit supports installation, updates, backups and recovery.','Opere o servidor do protocolo em Linux, em VPS, servidor dedicado ou hardware próprio. O kit de self-hosting contempla instalação, atualização, backups e recuperação.','Opera el servidor del protocolo en Linux, en un VPS, servidor dedicado o hardware propio. El kit de self-hosting contempla instalación, actualizaciones, copias y recuperación.']);
+const specs=[
+  ['Linux', t(['Docker Engine 24+ and Compose','Docker Engine 24+ e Compose','Docker Engine 24+ y Compose'])],
+  ['2 vCPU / 4 GB RAM',t(['Initial resource guidance','Recursos iniciais recomendados','Recursos iniciales recomendados'])],
+  ['~10 GB',t(['For images, plus database and backup space','Para imagens, além de banco e backups','Para imágenes, más base de datos y copias'])],
+  ['S3-compatible',t(['Evidence storage; self-hosted SeaweedFS option','Armazenamento de evidências; opção SeaweedFS própria','Almacenamiento de pruebas; opción SeaweedFS propia'])]
+];
+const steps=[
+  [t(['Prepare the host','Prepare o servidor','Prepara el servidor']),t(['Install Git, Bash, timeout, Docker and Compose. Use a reviewed release or commit.','Instale Git, Bash, timeout, Docker e Compose. Use uma versão ou commit revisado.','Instala Git, Bash, timeout, Docker y Compose. Usa una versión o commit revisado.'])],
+  [t(['Initialize the node','Inicialize o nó','Inicializa el nodo']),t(['Use the self-hosting kit to generate secrets and configure the network, storage and permitted capabilities.','Use o kit de self-hosting para gerar segredos e configurar a rede, o armazenamento e as capacidades permitidas.','Usa el kit de self-hosting para generar secretos y configurar la red, almacenamiento y capacidades permitidas.'])],
+  [t(['Install and check readiness','Instale e confira a disponibilidade','Instala y comprueba la disponibilidad']),t(['The update command builds the images, backs up the database, runs migrations and starts the server after successful migration. Check node status.','O comando update constrói as imagens, faz backup do banco, executa migrações e inicia o servidor após a migração bem-sucedida. Confira o status do nó.','El comando update construye las imágenes, realiza una copia de la base de datos, ejecuta migraciones e inicia el servidor tras la migración correcta. Comprueba el estado del nodo.'])],
+  [t(['Maintain and recover','Mantenha e recupere','Mantén y recupera']),t(['Protect secrets and backups, including evidence storage encryption material. Evaluate migration compatibility before rollback and use the official restore procedure.','Proteja os segredos e backups, incluindo o material de criptografia das evidências. Avalie a compatibilidade das migrações antes de reverter uma versão e siga o procedimento oficial de restauração.','Protege secretos y copias, incluido el material de cifrado de pruebas. Evalúa la compatibilidad de las migraciones antes de revertir una versión y sigue el procedimiento oficial de restauración.'])]
+];
+---
+<BaseLayout lang={lang} title={title+' | Sails Protocol'} description={intro}>
+  <SiteHeader lang={lang} path="products/sails-node/self-hosting"/>
+  <main class="guide">
+    <section class="guide-hero">
+      <div><p class="eyebrow">Sails Node / Self-hosting</p><h1>{title}</h1><p class="guide-intro">{intro}</p><div class="guide-links"><a href={official}>{t(['Official self-hosting guide','Guia oficial de self-hosting','Guía oficial de self-hosting'])} ↗</a><a href={`/${lang}/products/sails-node/`}>Sails Node →</a></div></div>
+      <SolutionScene audience="operators"/>
+    </section>
+    <section class="guide-body"><h2>{t(['What you need','O que você precisa','Qué necesitas'])}</h2><div class="spec-grid">{specs.map(([label,detail])=><article><strong>{label}</strong><p>{detail}</p></article>)}</div><p class="scope-note">{t(['The operator maintains the environment independently of Satsails accounts and infrastructure.','O operador mantém o ambiente de forma independente de contas e infraestrutura da Satsails.','El operador mantiene el entorno independientemente de cuentas e infraestructura de Satsails.'])}</p></section>
+    <section class="guide-body"><h2>{t(['Installation and maintenance','Instalação e manutenção','Instalación y mantenimiento'])}</h2><div class="hosting-steps">{steps.map(([label,detail],index)=><article><span>0{index+1}</span><div><h3>{label}</h3><p>{detail}</p></div></article>)}</div><div class="guide-links"><a href={official}>{t(['Open commands and full guide','Abrir comandos e guia completo','Abrir comandos y guía completa'])} ↗</a></div></section>
+    <section class="guide-close"><div><h2>{t(['Installation and production validation','Instalação e homologação para produção','Instalación y validación para producción'])}</h2><p>{t(['The repository documents installation, update, rollback and backup tests on a disposable stack. Multi-operator interoperability, economic behavior and production eligibility require their own validation.','O repositório documenta testes de instalação, atualização, rollback e backup em ambiente descartável. Interoperabilidade entre operadores, comportamento econômico e homologação para produção exigem validação própria.','El repositorio documenta pruebas de instalación, actualización, rollback y copias en un entorno desechable. La interoperabilidad entre operadores, el comportamiento económico y la validación para producción requieren pruebas propias.'])}</p></div><a href={`/${lang}/integrations/`}>{t(['Integration evidence','Evidências de integração','Pruebas de integración'])} →</a></section>
+  </main><SiteFooter/>
+</BaseLayout>
+<style>
+.spec-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.spec-grid article {background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.spec-grid strong{font-size:1.1rem;color:var(--blue)}
+.spec-grid p,.scope-note,.hosting-steps p {color:var(--muted);font-size:.95rem;line-height:1.6;margin:8px 0 0}
+.scope-note {margin-top:20px}
+.hosting-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space)}
+.hosting-steps article {display:flex;gap:16px;border-top:1px solid var(--line);padding:20px 0}
+.hosting-steps span {font-size:.85rem;color:var(--orange)}
+.hosting-steps h3 {margin:0;font-size:1.2rem}
+.guide-close h2 {margin:0 0 12px;font-size:1.3rem}
+.guide-close p {font-size:1rem;line-height:1.6}
+@media(max-width:760px){.spec-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.hosting-steps {grid-template-columns:1fr}}
+</style>

@@ -1,0 +1,106 @@
+---
+import Sail from './Sail.astro';
+import type { Audience } from '../i18n/audiences';
+interface Props { audience:Audience }
+const {audience}=Astro.props;
+const sun = {wallets:360, fintechs:200, operators:385, developers:220, agents:380, traders:300}[audience];
+---
+<div class="illustration" aria-hidden="true">
+  <svg viewBox="0 0 600 364" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <linearGradient id="horizon" x2="0" y2="1">
+        <stop stop-color="#ff7925"/><stop offset="1" stop-color="#ffc965"/>
+      </linearGradient>
+      <linearGradient id="sea" x2="0" y2="1">
+        <stop stop-color="#468fff"/><stop offset="1" stop-color="#246ee0" stop-opacity=".05"/>
+      </linearGradient>
+    </defs>
+    <circle cx={sun} cy="159" r="116" stroke="#ff8428" opacity=".38" stroke-dasharray="1 8" stroke-width="2"/>
+    <circle cx={sun} cy="159" r="94" fill="url(#horizon)"/>
+    <path d="M22 240 100 170 145 190 207 159 275 206 353 173 397 191 482 151 570 235V262H22Z" fill="#46638e" opacity=".45"/>
+    <path d="M18 237 101 207 174 224 228 204 310 234 431 173 493 208 521 193 580 234V279H18Z" fill="#244776"/>
+    <path d="M10 242q75-32 145-12t149 6 132-9 150 9v51H10Z" fill="#1d55a2"/>
+    <path d="M10 256q70-12 145-2t145 0 145 0 145 0v54Q300 350 10 310Z" fill="url(#sea)"/>
+    <g transform={sun<300?'translate(600 0) scale(-1 1)':''}>
+      <path d="M71 111q7-2 13 5 4-8 12-8m-8-25q10-3 17 5 5-11 14-11m24-20q7-2 12 4 4-7 11-7" stroke="var(--muted)" stroke-width="2.4"/>
+    </g>
+    {audience==='wallets' && <>
+      <g transform="translate(363 24) rotate(8 65 118)">
+        <rect width="137" height="243" rx="23" fill="#162b50" stroke="#619ffb" stroke-width="6"/>
+        <path d="M51 13h35" stroke="#92bcf8" stroke-width="4"/>
+        <rect x="15" y="29" width="107" height="175" rx="12" fill="#2859ad"/>
+        <path d="M29 127h63m-63 15h36" stroke="#b5d5ff" stroke-width="6"/>
+        <rect x="29" y="162" width="80" height="27" rx="6" fill="#ff832a"/>
+        <path d="m60 175 6 6 12-12" stroke="white" stroke-width="4"/>
+        <circle cx="68" cy="77" r="31" fill="#458cff"/>
+        <path d="M56 71V61a12 12 0 0 1 24 0v10m-29 0h34v23H51Z" stroke="#fff" stroke-width="4"/>
+      </g>
+      <path class="signal" d="M254 140Q326 98 365 129" stroke="#c6ddff" stroke-width="3" stroke-dasharray="2 9"/>
+      <Sail x={186} y={264} size={1.16} flag emblem="key"/>
+    </>}
+    {audience==='fintechs' && <>
+      <path d="M79 226V137h34v89m11 0V94h35v132m12 0v-64h39v64" fill="#2a60b3"/>
+      <path d="M89 154h14m-14 15h14m-14 15h14m34-73h10m-10 16h10m-10 16h10m-10 16h10m-10 16h10" stroke="#b7d6ff" stroke-width="5"/>
+      <path d="M379 146 467 83l89 63zm14 6h146v70H393Z" fill="#265395"/>
+      <path d="M396 152h142m-128 6v60m39-60v60m38-60v60m38-60v60m-133 6h150" stroke="#78aaff" stroke-width="12"/>
+      <path d="M55 225h179m123 0h205" stroke="#142e52" stroke-width="13"/>
+      <path class="signal" d="M146 85Q299-24 465 74" stroke="var(--blue)" stroke-width="3" stroke-dasharray="3 10"/>
+      <circle cx="306" cy="28" r="6" fill="#ff8028"/>
+      <Sail x={292} y={269} size={1.04} flag/>
+    </>}
+    {audience==='operators' && <>
+      <path d="M265 224 282 99h38l17 125Z" fill="#8bb3e6"/>
+      <path d="M277 137h48l4 29h-56Zm-7 57h62l5 30h-72Z" fill="#fd7922"/>
+      <path d="M259 99h84l-42-42Zm13 7h58v11h-58Z" fill="#254c88"/>
+      <path d="M301 61V32" stroke="#4a88e1" stroke-width="5"/>
+      <circle cx="301" cy="31" r="7" fill="#ff8028"/>
+      <path d="M209 245 251 213h99l43 32Z" fill="#29416d"/>
+      {[0,1,2].map(i=><g class="beacon" style={`animation-delay:${i*.3}s`} stroke="var(--blue)" stroke-width="4">
+        <path d={`M${268-i*23} 18q-${17+i*4} 18 0 ${33+i*8}M${334+i*23} 18q${17+i*4} 18 0 ${33+i*8}`}/>
+      </g>)}
+      <Sail x={111} y={265} size={.78} flag/>
+      <Sail x={486} y={264} size={.7} tone={1} mirror/>
+    </>}
+    {audience==='developers' && <>
+      <rect x="228" y="70" width="298" height="178" rx="12" fill="#182c50" stroke="#609bf1" stroke-width="5"/>
+      <path d="M231 100h292" stroke="#609bf1" stroke-width="3"/>
+      {[0,1,2].map(i=><circle cx={246+15*i} cy={86} r="4" fill={['#f98226','#88c5ff','#28c3ac'][i]}/>)}
+      <path d="m262 123 11 9-11 9m22 0h15" stroke="#ff8532" stroke-width="5"/>
+      <path d="M319 132h79m12 0h29m-146 22h65m27 0h98m-157 23h87m-123 23h36" stroke="#84bfff" stroke-width="7"/>
+      <path d="M442 201h42" class="beacon" stroke="#41dcbd" stroke-width="6"/>
+      <path d="M188 245h370l-28 19H212Z" fill="#709ad7"/>
+      <Sail x={142} y={272} size={.87} flag/>
+    </>}
+    {audience==='agents' && <>
+      <path d="M259 127Q323 66 395 116" class="signal" stroke="var(--blue)" stroke-dasharray="3 10" stroke-width="3"/>
+      <rect x="380" y="84" width="148" height="161" rx="12" fill="#163875" stroke="#6aa4ff" stroke-width="5"/>
+      <path d="M406 111h54m-54 21h95m-95 21h67m-67 21h39m-39 21h53" stroke="#b7d9ff" stroke-width="6"/>
+      <circle cx="462" cy="157" r="41" fill="#2a8bec" fill-opacity=".7" stroke="#94caff" stroke-width="8"/>
+      <path d="m492 188 35 35" stroke="#ff842a" stroke-width="13"/>
+      <path d="m443 156 13 13 24-26" stroke="#fff" stroke-width="7"/>
+      <Sail x={178} y={266} size={1.06} flag/>
+    </>}
+    {audience==='traders' && <>
+      <path d="M148 145Q300 27 452 145" class="signal" stroke="#66aaff" stroke-width="3" stroke-dasharray="3 10"/>
+      <circle cx="300" cy="92" r="46" fill="#1d417a" stroke="#a6c9ff" stroke-width="3"/>
+      <path d="M276 81h46l-9-9m10 32h-46l9 9" stroke="#fff" stroke-width="5"/>
+      <Sail x={144} y={270} size={1.02} flag/>
+      <Sail x={455} y={270} size={.96} tone={1} mirror/>
+    </>}
+    <path d="M8 281q70-14 146 0t146 0 146 0 146 0l-38 22q-259 38-508 0Z" fill="#3379db" opacity=".68"/>
+    <path d="M40 302q60-13 130 0t130 0 130 0 130 0l-51 25q-204 35-418 0Z" fill="#4489f3" opacity=".3"/>
+    <path d="M69 291h36m16 0h12m75 23h40m95-39h27m7 0h12m46 31h44" stroke="#b9dbff" stroke-width="3"/>
+  </svg>
+</div>
+<style>
+  .illustration { width:100%; max-width:620px; margin:auto; }
+  svg { display:block; width:100%; height:auto; }
+  @media(prefers-reduced-motion:no-preference){
+    .illustration :global(.vessel){ animation:bob 2s ease-in-out 2; }
+    .signal { animation:send 4s linear; }
+    .beacon { animation:blink 1.8s ease-in-out 2; }
+    @keyframes bob { 50% {transform:translateY(-5px)} }
+    @keyframes send { from {stroke-dashoffset:140} }
+    @keyframes blink { 50% {opacity:.2} }
+  }
+</style>

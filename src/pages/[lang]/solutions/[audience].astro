@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import SolutionScene from '../../../components/SolutionScene.astro';
+import { locales, type Locale } from '../../../i18n/content';
+import { solutions, solutionLabel } from '../../../i18n/audiences';
+import { solutionFor } from '../../../i18n/solutions';
+import { resource } from '../../../i18n/resources';
+import { localize } from '../../../i18n/pages';
+import '../../../styles/guide.css';
+
+export function getStaticPaths(){
+  return locales.flatMap(lang=>solutions(lang).map(profile=>({
+    params:{lang,audience:profile.id}, props:{profile}
+  })));
+}
+const lang=Astro.params.lang as Locale;
+const {profile}=Astro.props;
+const page=solutionFor(profile.id,lang);
+const action=resource(page.action,lang);
+const references=page.related.map(key=>resource(key,lang));
+const section=solutionLabel(lang);
+const labels=localize(['Further reading','Para aprofundar','Para profundizar'],lang);
+---
+<BaseLayout lang={lang} title={`${profile.name} | ${section} | Sails Protocol`} description={page.intro}>
+  <SiteHeader lang={lang} path={profile.path}/>
+  <main class="guide solution">
+    <section class="guide-hero">
+      <div>
+        <p class="eyebrow"><a href={`/${lang}/#solutions`}>{section}</a> / {profile.name}</p>
+        <h1>{page.title}</h1>
+        <p class="guide-intro">{page.intro}</p>
+        <div class="guide-links">
+          <a href={action.url}>{page.cta} <span aria-hidden="true">{action.arrow}</span></a>
+        </div>
+      </div>
+      <SolutionScene audience={profile.id}/>
+    </section>
+    <section class="guide-body">
+      <h2>{page.scenario}</h2>
+      <ol class="steps">
+        {page.steps.map(([label,body],i)=><li>
+          <span aria-hidden="true">0{i+1}</span>
+          <h3>{label}</h3>
+          <p>{body}</p>
+        </li>)}
+      </ol>
+    </section>
+    <section class="scope">
+      <div><h2>{page.limit}</h2><p>{page.note}</p></div>
+      <nav aria-label={labels}>
+        <h3>{labels}</h3>
+        {references.map(({name,url,arrow})=><a href={url}>{name}<span aria-hidden="true">{arrow}</span></a>)}
+      </nav>
+    </section>
+  </main>
+  <SiteFooter/>
+</BaseLayout>
+<style>
+  .eyebrow { text-transform:uppercase; }
+  .steps { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space); }
+  .steps li { position:relative; }
+  .steps span { display:flex; align-items:center; gap:12px; color:var(--blue); font:.875rem 'IBM Plex Mono',monospace; }
+  .steps span::after { content:''; height:1px; flex:1; background:var(--line); }
+  .steps li:last-child span { color:var(--orange); }
+  .steps h3 { font-size:1.2rem; margin:16px 0 8px; font-weight:600; letter-spacing:-.02em; }
+  .solution .scope { display:grid; grid-template-columns:1.65fr 1fr; align-items:start; gap:8%; background:var(--surface); padding-block:clamp(32px,4vw,60px); }
+  .scope h2 { font-size:clamp(1.4rem,2vw,1.875rem); margin:0 0 14px; letter-spacing:-.03em; line-height:1.2; }
+  .steps p,.scope p { max-width:66ch; margin:0; color:var(--muted); font-size:1rem; line-height:1.6; overflow-wrap:anywhere; }
+  .scope h3 { margin:0 0 12px; font-size:1rem; }
+  .scope a { border-top:1px solid var(--line); min-height:46px; display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--blue); font-weight:500; }
+  @media(max-width:760px) {
+    .steps,.solution .scope { grid-template-columns:1fr; gap:26px; }
+    .steps h3 { margin-top:10px; }
+  }
+</style>

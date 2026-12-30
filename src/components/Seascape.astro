@@ -1,0 +1,57 @@
+---
+import Sail from './Sail.astro';
+interface Props { scene:'extension'|'liquidity'|'custody'|'history'|'safety'|'node'|'market'|'kit'|'roadmap'|'sdk'|'docs'|'agents'|'integrations'|'webmcp'|'developer'|'cases' }
+const {scene}=Astro.props;
+const beacon=['extension','node','safety','docs','roadmap'].includes(scene);
+const port=['sdk','kit','integrations','developer','webmcp'].includes(scene);
+const pair=['history','market','agents','cases'].includes(scene);
+const tones:Record<string,number>={extension:1,node:0,docs:3,safety:4,roadmap:2};
+---
+<svg class="landscape" viewBox="0 0 600 296" aria-hidden="true">
+  <path d="M16 209Q86 197 159 207T303 207 446 207 584 207L561 237Q479 263 320 265T43 239Z" fill="#4186eb" opacity=".17"/>
+  {beacon && <g>
+    <path d="M116 168 435 76v30L116 203Z" fill="#f6822a" opacity=".12"/>
+    <path d="M211 141 435 76v30L211 173Z" fill="#fa8a2a" opacity=".16"/>
+    <path d="M340 222 382 199 439 193 522 214 547 231H322Z" fill="#526d96"/>
+    <path d="M408 207 422 105H452L467 207Z" fill="#8296af"/>
+    <path d="M415 161 419 132H456L460 161ZM408 207 412 181H463L467 207Z" fill="#ff8028"/>
+    <path d="M415 105h44v7h-44zm5-7V78l17-16 17 16v20z" fill="#34558d"/>
+    <path d="M416 78h42l-21-20Z" fill="#427bf2"/>
+    <path d="M425 81h24v17h-24Z" fill="#ffb342"/>
+    <circle cx="437" cy="89" r="33" fill="#ff8528" opacity=".09"/>
+    {scene==='node' && [45,68,91].map(r=><path d={`M${437+r*.75} ${89-r*.64}Q${437+r*1.26} 89 ${437+r*.75} ${89+r*.64}`} fill="none" stroke="#438af9" stroke-width="3"/>)}
+    {scene==='roadmap' && <path d="M90 197C250 70 210 276 388 178" fill="none" stroke="var(--orange)" stroke-dasharray="5 8" stroke-width="3"/>}
+    {scene==='docs' && <g stroke="var(--blue)" stroke-width="3" fill="var(--surface)" transform="translate(264 98)"><path d="M0 12v63Q22 68 42 80q20-12 42-5V12q-22-6-42 5Q22 6 0 12ZM42 17v63"/><path d="m10 30 20 3m-20 9 20 3m22-12 20-3m-20 15 20-3"/></g>}
+    <Sail x={scene==='roadmap'?102:163} y={211} size={scene==='roadmap' ? .52 : .78} tone={tones[scene]} flag={scene==='extension'} emblem={scene==='safety'?'key':''}/>
+  </g>}
+  {port && <g>
+    <path d="M270 154H553V169H270Z" fill="#556f96"/>
+    <path d="M289 169V227M381 169V222M470 169V231M533 169V228" stroke="#758faa" stroke-width="11"/>
+    <Sail x={154} y={214} size={.91} flag={scene==='sdk'}/>
+    {scene==='integrations' ? <><Sail x={345} y={219} size={.54} tone={1}/><Sail x={488} y={209} size={.61} tone={2} mirror/></> :
+      <g transform="translate(335 46)">
+        <rect width="148" height="108" rx="9" fill="var(--surface)" stroke="#6099e4" stroke-width="4"/>
+        <path d="M0 22h148M12 11h4m6 0h4m6 0h4" stroke="#6099e4" stroke-width="3"/>
+        {scene==='kit'? <g fill="#438af9"><rect x="14" y="36" width="37" height="58" rx="5"/><rect x="63" y="36" width="73" height="13" rx="4" opacity=".55"/><rect x="63" y="59" width="73" height="11" rx="4" opacity=".23"/><rect x="63" y="79" width="45" height="15" rx="4" fill="#f97316"/></g>:
+        scene==='webmcp'? <g stroke="#f97316" stroke-width="6" fill="none"><circle cx="67" cy="59" r="19"/><path d="M81 73 99 91"/></g>:
+        <path d="m54 46-21 19 21 17m40-36 21 19-21 17m-12-42-16 50" fill="none" stroke={scene==='developer'?'#438af9':'#f97316'} stroke-width="6" stroke-linecap="round"/>}
+      </g>}
+  </g>}
+  {pair && <g>
+    <Sail x={135} y={208} size={.87} tone={scene==='market'?4:0} emblem={scene==='history'?'proof':''}/>
+    <Sail x={469} y={209} size={.83} tone={scene==='cases'?4:1} mirror/>
+    <path d="M205 160Q300 42 395 160" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="4 8"/>
+    {scene==='history' ? <g transform="translate(271 56)"><path d="M0 0h44l18 18v59H0z" fill="var(--surface)" stroke="#438af9" stroke-width="3"/><path d="M44 0v18h18M10 22h21m-21 11h42" fill="none" stroke="#438af9" stroke-width="3"/><path d="m19 53 9 8 16-15" stroke="#1eb5a5" stroke-width="5" fill="none"/></g> :
+    scene==='agents'? <g><rect x="265" y="77" width="70" height="47" rx="12" fill="#3b82f6"/><path d="M300 77V59" stroke="#438af9" stroke-width="5"/><circle cx="300" cy="55" r="8" fill="#fb8028"/><path d="M284 95v12m32-12v12" stroke="white" stroke-width="6"/></g>:
+    <g stroke="#f97316" stroke-width="5" fill="none"><path d="M269 95h60l-11-11m13 28h-60l11 11"/></g>}
+  </g>}
+  {scene==='custody' && <g><Sail x={255} y={212} size={1.12} emblem="key"/><g transform="translate(437 184) rotate(16)" fill="none" stroke-width="17"><circle r="35" stroke="#ff822c"/><circle r="35" stroke="#f7f9ff" stroke-dasharray="16 39"/></g><path d="M322 219Q380 245 413 202" stroke="#80a1cb" stroke-dasharray="6 6" stroke-width="4" fill="none"/></g>}
+  {scene==='liquidity' && <g>
+    <Sail x={113} y={213} size={.55} tone={3}/><Sail x={304} y={212} size={1.03} tone={0} flag/><Sail x={497} y={209} size={.69} tone={1} mirror/>
+    <path d="M113 98Q175 11 277 54m83 0q61-31 137 14" fill="none" stroke="var(--blue)" stroke-dasharray="4 7" stroke-width="2.5"/>
+  </g>}
+  <path d="M18 221q70-13 141 0t141 0 141 0 141 0l-18 19q-70 13-136 0t-132 0-132 0-132 0Z" fill="#3577d8" opacity=".55"/>
+  <path d="M42 245q64-13 129 0t129 0 129 0 129 0L503 262Q298 302 91 261Z" fill="#478ef1" opacity=".28"/>
+  <path d="M87 238h45m7 0h14m116 16h49m10 0h12m86-19h51" stroke="#b6d6ff" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<style>.landscape{display:block;width:100%;height:auto;max-width:620px;margin:auto}</style>

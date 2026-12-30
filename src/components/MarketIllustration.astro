@@ -2,15 +2,15 @@
 import type { Locale } from '../i18n/content';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
-const [demo,buy,sell,trades] = {
-  'pt-BR':['Ofertas de demonstração','Comprar','Vender','negociações'],
-  en:['Demo offers','Buy','Sell','trades'],
-  es:['Ofertas de demostración','Comprar','Vender','operaciones']
+const [demo,buy,sell,offer] = {
+  'pt-BR':['Ofertas ilustrativas','Comprar','Vender','Oferta'],
+  en:['Illustrative offers','Buy','Sell','Offer'],
+  es:['Ofertas ilustrativas','Comprar','Vender','Oferta']
 }[lang];
 const rows = [
-  ['vela','Kestrel Câmbio','BTC','On-chain','312',buy],
-  ['mare','Boreal OTC','BTC','On-chain','158',sell],
-  ['grade','Alice','USDT','Tron','48',buy],
+  ['vela','A','BTC','Bitcoin',buy],
+  ['mare','B','BTC','Bitcoin',sell],
+  ['grade','C','BTC','Bitcoin',buy],
 ];
 ---
 <figure class="market-art" aria-label={demo}>
@@ -18,10 +18,10 @@ const rows = [
     <img width="26" height="26" src="/illustrations/sails-mark.svg" alt=""/>
     <b>Sails <span>Market</span></b><small>{demo}</small>
   </figcaption>
-  {rows.map(([avatar,name,asset,rail,count,side]) => (
+  {rows.map(([avatar,name,asset,rail,side]) => (
     <div class="market-row">
       <img width="32" height="32" src={'/illustrations/'+avatar+'.svg'} alt=""/>
-      <div class="trader"><strong>{name}</strong><small>{count} {trades}</small></div>
+      <div class="trader"><strong>{offer} {name}</strong></div>
       <div class="asset"><img width="17" height="17" src={'/illustrations/'+asset.toLowerCase()+'.svg'} alt=""/>{asset}<small>{rail}</small></div>
       <span class:list={['side',{sell:side===sell}]}>{side===buy?'↙':'↗'} {side}</span>
     </div>

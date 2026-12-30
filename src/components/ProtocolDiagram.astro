@@ -38,17 +38,50 @@ const content = lang === 'pt-BR' ? {
   meaning: 'meaning moves down', evidence: 'evidence returns', execution: 'EXTERNAL EXECUTION', truth: 'PROTOCOL SEMANTICS',
 };
 ---
-<div class="protocol-diagram" role="img" aria-label={content.label}>
-  <svg viewBox="0 0 800 700" aria-hidden="true">
-    <defs><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <path class="flow down" d="M70 85V615" />
-    <path class="flow return" d="M730 615V85" />
-    <circle class="pulse p1" cx="70" cy="190" r="5"/><circle class="pulse p2" cx="70" cy="410" r="5"/><circle class="pulse p3" cx="730" cy="525" r="5"/><circle class="pulse p4" cx="730" cy="290" r="5"/>
-  </svg>
-  <span class="diagram-boundary protocol-truth">{content.truth}</span>
-  {content.layers.map((layer, index) => <div class:list={['layer', `l${index + 1}`, { kernel: index === 3 }]}>
-    <small>0{index + 1}</small><b>{layer[0]}</b><span>{layer[1]}</span>
-  </div>)}
-  <span class="diagram-boundary external-execution">{content.execution}</span>
-  <div class="diagram-key"><span>↓ {content.meaning}</span><span>↑ {content.evidence}</span></div>
-</div>
+<figure class="cutaway" aria-label={content.label}>
+  <figcaption><span>↓ {content.meaning}</span><span>↑ {content.evidence}</span></figcaption>
+  <ol>{content.layers.map(([name,info],i)=>
+    <li class:list={{kernelRow:i===3}}>
+      <svg viewBox="0 0 130 80" aria-hidden="true">
+        <path d="M8 38 65 10 122 38V49L65 77 8 49Z" fill={i===3?'#cc4c11':'#2058ad'}/>
+        <path d="M65 65 122 38V49L65 77Z" fill="#142342" fill-opacity=".24"/>
+        <path d="M8 38 65 10 122 38 65 66Z" fill={i===3?'#ff822a':'#448df8'}/>
+        <path d="M26 38 65 19 104 38 65 57Z" fill="none" stroke="#fff" opacity=".6"/>
+        <text x="65" y="44" fill="white" font-size="17" text-anchor="middle" font-weight="600">0{i+1}</text>
+      </svg>
+      <div><strong>{name}</strong><small>{info}</small></div>
+    </li>)}</ol>
+  <div class="execution">{content.execution}</div>
+</figure>
+<style>
+  .cutaway { margin:0 auto; width:100%; max-width:750px; }
+  figcaption { display:flex; gap:18px; justify-content:space-between; font-size:.8125rem; color:var(--blue); font-weight:500; }
+  figcaption span+span { color:var(--orange); text-align:right; }
+  ol { position:relative; margin:16px 0; padding:0 0 0 10px; list-style:none; border-inline:1px dashed var(--line); }
+  li { display:grid; grid-template-columns:minmax(62px,24%) 1fr; align-items:center; min-height:78px; gap:6%; padding:4px 6% 4px 0; }
+  li+li div { border-top:1px solid var(--line); }
+  li div { padding-block:10px; }
+  svg { width:100%; max-height:76px; }
+  small { display:block; color:var(--muted); margin-top:4px; font-size:.8125rem; }
+  .kernelRow strong { color:var(--orange); }
+  .execution { color:var(--muted); text-align:center; font-size:.75rem; padding:12px; border-top:1px solid var(--line); }
+  @media(prefers-reduced-motion:no-preference) {
+    ol::before,ol::after { content:''; width:7px; height:7px; background:var(--blue); border-radius:50%; position:absolute; left:-4px; animation:transmit 2.3s ease-in-out both paused; }
+    ol::after { background:var(--orange); left:auto; right:-4px; animation-direction:reverse; animation-delay:2.3s; bottom:0; }
+    .cutaway:global(.in-view) ol::before,.cutaway:global(.in-view) ol::after { animation-play-state:running; }
+    @keyframes transmit { from { top:0; } to { top:100%; } }
+  }
+</style>
+
+<script>
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .3 });
+    document.querySelectorAll('.cutaway').forEach(el => observer.observe(el));
+  }
+</script>

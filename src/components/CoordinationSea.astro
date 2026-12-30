@@ -1,45 +1,70 @@
 ---
+import Sail from './Sail.astro';
 import type { Locale } from '../i18n/content';
-interface Props { lang: Locale; label:string; nodes:readonly string[]; semantics:string }
-const {lang,label,nodes,semantics} = Astro.props;
+interface Props { lang: Locale; label:string; nodes:readonly string[] }
+const {lang,label,nodes} = Astro.props;
 const [pause,play] = {
   'pt-BR': ['Pausar animação', 'Retomar animação'],
   en: ['Pause animation', 'Resume animation'],
   es: ['Pausar animación', 'Reanudar animación'],
 }[lang];
-const routes = [
-  'M86 93C86 185 148 227 250 227S414 269 414 361',
-  'M414 93C414 185 352 227 250 227S86 269 86 361',
-  'M86 93Q250 -4 414 93',
-  'M414 361Q250 458 86 361',
-  'M414 93C506 175 506 279 414 361',
-  'M86 361C-6 279 -6 175 86 93',
-];
-const symbols = [
-  'M4 7h15a2 2 0 0 1 2 2v10H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13v3M21 11h-6v4h6',
-  'M3 9h18l-2-5H5zM4 9v11h16V9M9 20v-6h6v6M3 9q3 5 6 0 3 5 6 0 3 5 6 0',
-  'M12 6V2m-2 0h4M6 6h12q2 0 2 2v10H4V8q0-2 2-2zM4 11H2m20 0h-2M9 11v2m6-2v2',
-  'M3 7h18l-5-5M21 17H3l5 5'
+const tracks = [
+  'M108 277 Q162 325 324 325 T569 264',
+  'M562 267 Q536 244 470 244 T341 297',
+  'M336 295 Q259 251 103 273'
 ];
 ---
-<div class="sea" role="group" aria-label={label}>
-  <svg class="chart" viewBox="0 0 500 454" aria-hidden="true">
+<figure class="sea" aria-label={label}>
+  <svg class="chart" viewBox="0 0 680 450" aria-hidden="true">
     <defs>
-      <linearGradient id="tide" x2="0" y2="1">
-        <stop stop-color="var(--blue)" stop-opacity=".09"/><stop offset="1" stop-color="var(--blue)" stop-opacity=".02"/>
+      <linearGradient id="sunset" x2="0" y2="1">
+        <stop stop-color="#ff8a28"/><stop offset="1" stop-color="#ffbe65"/>
       </linearGradient>
+      <linearGradient id="tide" x2="0" y2="1">
+        <stop stop-color="#3985ee" stop-opacity=".9"/><stop offset="1" stop-color="#1f64d3" stop-opacity=".06"/>
+      </linearGradient>
+      <linearGradient id="edge">
+        <stop stop-color="white" stop-opacity="0"/><stop offset=".12" stop-color="white"/><stop offset=".88" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="coast"><rect width="680" height="450" fill="url(#edge)"/></mask>
     </defs>
-    <circle cx="250" cy="227" r="146" stroke="var(--line)" fill="none" stroke-dasharray="2 5"/>
-    <path fill="url(#tide)" d="M0 262Q125 226 250 262T500 262V454H0Z"/>
-    <g class="waves" fill="none" stroke="var(--blue)" stroke-width="1">
-      {Array.from({length:13},(_,i)=><path d={'M-70 '+(268+i*16)+' Q55 '+(224+i*18)+' 180 '+(268+i*16)+' T430 '+(268+i*16)+' T680 '+(268+i*16)} opacity={.14-i*.006}/>)}
+    <g mask="url(#coast)">
+      <circle cx="433" cy="177" r="104" fill="url(#sunset)"/>
+      <circle cx="433" cy="177" r="121" fill="none" stroke="#ff9228" stroke-opacity=".3"/>
+      <circle cx="433" cy="177" r="137" fill="none" stroke="#ff9228" stroke-dasharray="2 9" stroke-width="2" stroke-opacity=".5"/>
+      <path d="M50 218 147 151 182 173 205 163 313 225 434 209 512 158 548 179 620 122 702 214V267H0Z" fill="#7b99c1" opacity=".23"/>
+      <path d="M0 169 52 157 126 205 229 220 309 238 483 213 565 195 656 154 700 160V263H0Z" fill="#5379ac" opacity=".4"/>
+      <path d="M-20 193 124 237 360 237 509 214 660 201 710 175V262H-20Z" fill="#35578a" opacity=".66"/>
+      <g fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round">
+        <path d="M138 105q9-2 16 5 4-10 14-11m-48-16q6 0 10 4 2-7 10-8m48 44q6-1 10 3 2-7 9-7"/>
+      </g>
+      <g transform="translate(525 205)">
+        <path d="M-14 0l6-57H8l6 57" fill="#e9f4ff"/>
+        <path d="M-10 -40h20l2 15h-24z" fill="#fb7517"/>
+        <path d="M-16 -53h32v-5h-32zm5-5v-14L0-82l11 10v14z" fill="#224976"/>
+        <rect x="-6" y="-70" width="12" height="11" fill="#ffb338"/>
+        <path d="M-65 13 -23 -3 10 -7 71 4 86 33H-77Z" fill="#244470"/>
+      </g>
+      <path fill="#2361b7" opacity=".55" d="M0 232q85 -14 170 0t170 0 170 0 170 0V332H0Z"/>
+      <path fill="url(#tide)" d="M0 248q85 15 170 0t170 0 170 0 170 0V408Q500 456 340 430T0 414Z"/>
+      <path d="M387 250h99m-82 11h47m-66 10h87m-52 9h32m-61 9h58" stroke="#ffd494" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      <Sail x={107} y={271} tone={1} size={.64} mirror/>
+      <Sail x={575} y={261} tone={2} size={.48}/>
+      <g class="waves">
+        <path d="M-150 282q77-15 154 0t154 0 154 0 154 0 154 0 154 0v35q-77 15-154 0t-154 0-154 0-154 0-154 0-154 0Z" fill="#2662b5" opacity=".58"/>
+        <path d="M-150 324q77 16 154 0t154 0 154 0 154 0 154 0 154 0" stroke="#77baff" stroke-width="2" fill="none"/>
+      </g>
+      <Sail x={316} y={310} size={1.46} flag/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M-100 330q82 -18 164 0t164 0 164 0 164 0 164 0 164 0" stroke="#2058ac" stroke-width="25" opacity=".45"/>
+        {Array.from({length:6},(_,i)=><path d={`M${i*17-65} ${346+i*13}q80 -17 160 0t160 0 160 0 160 0 160 0`} stroke="#448af0" stroke-width={5-i*.6} opacity={.62-i*.09}/>)}
+        <path d="M231 327h23m15 0h95m-58 10h77m-109 9h43m-171-1h31m326 2h42m-357 21h19m176 2h42" stroke="#b5dcff" stroke-width="3" opacity=".75"/>
+      </g>
+      {tracks.map((path,i)=><g>
+        <path d={path} stroke="#e3f3ff" stroke-dasharray="3 6" stroke-width="1.6" fill="none" opacity=".8"/>
+        {[0,1].map(n=><circle class="signal" r="4" fill={n?'#fff':'#ffac42'}><animateMotion path={path} dur={(6+i)+'s'} begin={-(n+.35)*(6+i)/2+'s'} repeatCount="indefinite"/></circle>)}
+      </g>)}
     </g>
-    {routes.map((d,i)=><g class="channel" style={'color:var(--'+(['blue','orange','orange','blue','green','blue'][i])+')'}>
-      <path d={d} stroke="currentColor" opacity={i<2?.85:.48} fill="none" stroke-width={i<2?2:1.5} stroke-dasharray={i<2?undefined:'4 6'}/>
-      <circle fill="currentColor" r="4.5" class="signal">
-        <animateMotion path={d} dur={(5+i*.6)+'s'} begin={[-1,-4.2,-3.4,-5,-4,-3][i]+'s'} repeatCount="indefinite"/>
-      </circle>
-    </g>)}
   </svg>
   <button type="button" aria-label={pause} title={pause} data-pause={pause} data-play={play}>
     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -47,15 +72,8 @@ const symbols = [
       <path class="play" d="M3 1l11 7-11 7z"/>
     </svg>
   </button>
-  <div class="hub">
-    <img width="44" height="44" src="/brand/sails-simbolo-cor-escuro.svg" alt=""/>
-    <strong>Sails</strong><span>{semantics}</span>
-  </div>
-  {nodes.map((node,i)=><div class="port">
-    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d={symbols[i]}/></svg>
-    {node.toLocaleLowerCase()}
-  </div>)}
-</div>
+  <figcaption>{nodes.map((node,i)=><span style={'--ink:'+['#1eb5a5','#478ffb','#ed9e20','#9e87fa'][i]}>{node.toLowerCase()}</span>)}</figcaption>
+</figure>
 <script>
   const button = document.querySelector<HTMLButtonElement>('.sea button');
   const chart = document.querySelector<SVGSVGElement>('.sea .chart');
@@ -71,26 +89,21 @@ const symbols = [
   }
 </script>
 <style>
-  .sea { container-type: inline-size; position: relative; width: 100%; max-width: 512px; margin-inline: auto; aspect-ratio: 500 / 454; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
-  .chart { position: absolute; width: 100%; height: 100%; inset: 0; }
-  .port,.hub { position: absolute; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); }
-  .hub { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36%; aspect-ratio: 1; border-radius: 50%; flex-direction: column; border-color: var(--orange); box-shadow: 0 0 0 6px var(--accent-soft); }
-  .hub strong { font-size: clamp(.9375rem,4cqw,1.25rem); line-height: 1.25; letter-spacing: -.03em; }
-  .hub img { width: 28%; height: auto; margin-bottom: 3px; }
-  .hub span { font-size: .75rem; text-align: center; max-width: 75%; color: var(--muted); line-height: 1.2; margin-top: 3px; text-wrap: balance; }
-  .port { transform: translate(-50%,-50%); width: 26%; flex-direction: column; gap: 4px; padding: 2cqw 0; border-radius: 8px; font-size: clamp(.75rem,3cqw,.875rem); font-weight: 500; text-transform: capitalize; }
-  .port svg { color: var(--muted); }
-  .port:nth-last-child(4),.port:nth-last-child(2) { left: 17.2%; }
-  .port:nth-last-child(3),.port:last-child { left: 82.8%; }
-  .port:nth-last-child(4),.port:nth-last-child(3) { top: 20.5%; }
-  .port:nth-last-child(2),.port:last-child { top: 79.5%; }
-  button { position: absolute; left: 50%; top: 19%; transform: translate(-50%,-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--muted); border: none; background: transparent; border-radius: 50%; cursor: pointer; }
-  button:hover { background: var(--elevated); color: var(--text); }
-  .paused .pause,button:not(.paused) .play { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .waves { animation: tide 9s ease-in-out infinite alternate; }
-    .sea:has(.paused) .waves { animation-play-state: paused; }
-    @keyframes tide { to { transform: translateX(64px); } }
+  .sea { position:relative; width:100%; margin:0; }
+  .chart { width:100%; display:block; }
+  figcaption { display:flex; justify-content:center; gap:clamp(10px,2vw,24px); font-size: clamp(.75rem,1vw,.875rem); text-transform:capitalize; color:var(--muted); }
+  span { display:inline-flex; align-items:center; gap:5px; }
+  span::before { content:''; width:8px; height:9px; background:var(--ink); clip-path:polygon(100% 0,100% 100%,0 100%); }
+  span:last-child::before { clip-path:none; width:16px; height:0; background:none; border-top:2px dotted var(--muted); }
+  button { position:absolute; right:0; top:0; display:grid; place-items:center; width:44px; height:44px; padding:0; color:var(--muted); border:none; background:transparent; border-radius:50%; cursor:pointer; }
+  button:hover { background:var(--elevated); color:var(--text); }
+  .paused .pause,button:not(.paused) .play { display:none; }
+  @media (prefers-reduced-motion:no-preference) {
+    .waves { animation:tide 9s ease-in-out infinite alternate; }
+    .sea :global(.vessel) { animation:float 4s ease-in-out infinite alternate; }
+    .sea:has(.paused) :is(.waves,:global(.vessel)) { animation-play-state:paused; }
+    @keyframes tide { to { transform:translateX(64px); } }
+    @keyframes float { from {transform:rotate(-1deg) translateY(-2px)} to {transform:rotate(1.5deg) translateY(3px)} }
   }
-  @media (prefers-reduced-motion: reduce) { .signal,button { display: none; } }
+  @media (prefers-reduced-motion:reduce) { .signal,button { display:none; } }
 </style>

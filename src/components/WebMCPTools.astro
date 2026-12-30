@@ -1,30 +1,44 @@
 ---
 import type { Locale } from '../i18n/content';
+import { solutions } from '../i18n/audiences';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
+const solutionRoutes=solutions(lang).map(({id,path,name,goal})=>({
+  id:'solutions-'+id, path:'/'+lang+'/'+path+'/', purpose:name+' · '+goal
+}));
 ---
-<script define:vars={{ lang }}>
+<script define:vars={{ lang, solutionRoutes }}>
   const modelContext = document.modelContext;
   if (modelContext?.registerTool) {
     const base = `/${lang}`;
-    const canonicalRepository = 'https://github.com/alan-schramm/Sails-Protocol';
+    const canonicalRepository = 'https://github.com/sails-protocol/Sails-Protocol';
     const messages = {
       en:{ mapTitle:'Get Sails site map',mapDescription:'Returns official Sails Protocol website sections, localized URLs and their purpose. Read-only.',overviewTitle:'Get Sails protocol overview',overviewDescription:'Returns a concise overview of Sails Protocol, its layers, modules and non-custodial boundaries. Read-only.',maturityTitle:'Get capability maturity',maturityDescription:'Returns the evidence-based website maturity label for a named Sails capability. Read-only and does not imply production eligibility.',findTitle:'Find a Sails resource',findDescription:'Finds relevant official website sections from a short topic query and returns URLs without navigating or modifying state.'},
       'pt-BR':{ mapTitle:'Consultar mapa do site Sails',mapDescription:'Retorna seções oficiais do site Sails Protocol, URLs localizadas e suas finalidades. Somente leitura.',overviewTitle:'Consultar visão geral do Sails',overviewDescription:'Retorna uma visão concisa do Sails Protocol, suas camadas, módulos e limites não custodiais. Somente leitura.',maturityTitle:'Consultar maturidade de capacidade',maturityDescription:'Retorna a classificação de maturidade baseada em evidências para uma capacidade do Sails. Não indica elegibilidade para produção.',findTitle:'Encontrar recurso do Sails',findDescription:'Encontra seções oficiais relevantes a partir de um tópico curto, sem navegar ou alterar estado.'},
       es:{ mapTitle:'Consultar mapa del sitio Sails',mapDescription:'Devuelve secciones oficiales del sitio Sails Protocol, URLs localizadas y sus propósitos. Solo lectura.',overviewTitle:'Consultar visión general de Sails',overviewDescription:'Devuelve una visión concisa de Sails Protocol, sus capas, módulos y límites no custodiales. Solo lectura.',maturityTitle:'Consultar madurez de capacidad',maturityDescription:'Devuelve la clasificación de madurez basada en evidencia para una capacidad de Sails. No indica elegibilidad para producción.',findTitle:'Encontrar recurso de Sails',findDescription:'Encuentra secciones oficiales relevantes a partir de un tema corto, sin navegar ni modificar estado.'}
     }[lang];
     const routes = [
+      ...solutionRoutes,
       { id:'home', path:`${base}/`, purpose:'Protocol overview and current product narrative' },
       { id:'protocol', path:`${base}/protocol/`, purpose:'Protocol principles and boundaries' },
       { id:'anatomy', path:`${base}/anatomy/`, purpose:'Semantic kernel, core, modules, providers and infrastructure' },
+      { id:'modules', path:`${base}/modules/`, purpose:lang==='pt-BR'?'Módulos do protocolo e responsabilidades':lang==='es'?'Módulos del protocolo y responsabilidades':'Open protocol modules and responsibilities' },
       { id:'sdks', path:`${base}/sdks/`, purpose:'SDK family and individual maturity' },
       { id:'p2p-trading-sdk', path:`${base}/sdks/p2p-trading/`, purpose:'Current P2P Trading SDK product' },
-      { id:'integrations', path:`${base}/integrations/`, purpose:'Providers, rails and integration evidence' },
+      { id:'sails-market', path:`${base}/products/sails-market/`, purpose:'Reference marketplace application' },
+      { id:'sails-node', path:`${base}/products/sails-node/`, purpose:'Sails Node and operator responsibilities' },
+      { id:'self-hosting', path:`${base}/products/sails-node/self-hosting/`, purpose:'Independent node installation requirements and official self-hosting guide' },
+      { id:'ui-kit', path:`${base}/products/ui-kit/`, purpose:'UI Kit overview and status' },
+      { id:'case-studies', path:`${base}/case-studies/`, purpose:'Reference implementations and case studies' },
+      { id:'case-sails-market', path:`${base}/case-studies/sails-market/`, purpose:'Sails Market reference application and public SDK example' },
+      { id:'case-satsails-wallet', path:`${base}/case-studies/satsails-wallet/`, purpose:'Satsails Wallet reference and wallet signing integration example' },
+      { id:'integrations', path:`${base}/integrations/`, purpose:lang==='pt-BR'?'Integrações, provedores e evidências por rede':lang==='es'?'Integraciones, proveedores y pruebas por red':'Integrations, providers, rails and evidence' },
       { id:'roadmap', path:`${base}/roadmap/`, purpose:'Delivered, in-progress and planned capabilities' },
       { id:'developers', path:`${base}/developers/`, purpose:'Developer platforms, languages and agent interfaces' },
       { id:'documentation', path:`${base}/developers/documentation/`, purpose:'Developer documentation entry point' },
       { id:'open-extension', path:`${base}/developers/open-extension/`, purpose:'Capability extension model and evidence contracts' },
       { id:'webmcp', path:`${base}/developers/webmcp/`, purpose:'WebMCP implementation status and exposed website tools' },
+      { id:'explore-ai', path:`${base}/explore-ai/`, purpose:'Questions to copy with official sources for a personal AI assistant' },
       { id:'safety', path:`${base}/safety-center/`, purpose:'Custody, authority, provider and evidence boundaries' }
     ];
     const maturity = {
@@ -32,7 +46,7 @@ const { lang } = Astro.props;
       'typescript': { status:'current', detail:'Primary implementation. It is first, not authoritative.' },
       'bitcoin-multisig': { status:'demonstrated', detail:'Small-value mainnet rehearsal disclosed by the canonical repository.' },
       'wdk-usdt-evm': { status:'demonstrated', detail:'Real-path testnet evidence disclosed by the canonical repository.' },
-      'arkade-vtxo': { status:'demonstrated', detail:'Testnet evidence disclosed by the canonical repository.' },
+      'arkade-vtxo': { status:'demonstrated', detail:'Testnet evidence only. Closed to new offers, intents, trades and escrows for Day 0.' },
       'lightning': { status:'independent-maturity', detail:'Must be evaluated through capability-specific evidence.' },
       'liquid': { status:'direction', detail:'Designed where recorded; do not infer production readiness.' },
       'spark': { status:'direction', detail:'Integration target tracked through capability-specific evidence.' },
@@ -81,8 +95,12 @@ const { lang } = Astro.props;
         inputSchema:{ type:'object', required:['query'], additionalProperties:false, properties:{ query:{ type:'string', minLength:2, maxLength:120 } } },
         annotations:readOnly,
         execute:async({ query })=>{
-          const terms=String(query).toLowerCase().split(/\s+/).filter(Boolean);
-          const matches=routes.map(route=>({ ...route, score:terms.reduce((score,term)=>score+((route.id+' '+route.purpose).toLowerCase().includes(term)?1:0),0) })).filter(route=>route.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+          const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+          const terms=normalize(query).split(/\s+/).filter(Boolean);
+          const matches=routes.map(route=>{
+            const words=normalize(route.id+' '+route.purpose);
+            return {...route,score:terms.filter(term=>words.includes(term)).length};
+          }).filter(route=>route.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
           return { query, locale:lang, matches:matches.map(({score,...route})=>route), canonicalRepository };
         }
       }

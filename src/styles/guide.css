@@ -1,0 +1,67 @@
+/* Institutional guides share the homepage typography and palette. */
+main.guide .guide-hero, main.p2p-page .p2p-hero {
+  display:grid; grid-template-columns:1.08fr 1fr; gap:var(--space);
+  align-items:center; padding-block:clamp(44px,5vw,74px);
+}
+.guide-hero > *, .p2p-hero > * { min-width:0; }
+.guide-hero .eyebrow,.p2p-hero .eyebrow { margin:0; }
+.guide-hero h1,main.p2p-page .p2p-hero h1 {
+  font-size:clamp(2rem,3.95vw,3.5rem); line-height:1.09;
+  letter-spacing:-.045em; margin:14px 0 20px; text-wrap:balance;
+}
+.guide-intro { margin:0; font-size:clamp(1rem,1.3vw,1.125rem); color:var(--muted); max-width:59ch; }
+.guide-links { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:26px; }
+.guide-links a { display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:500;
+  font-size:.875rem; background:var(--control); min-height:46px; padding:10px 17px; border-radius:8px; }
+.guide-links a:first-child { background:var(--primary); color:var(--on-primary); }
+.guide-links a:hover { box-shadow: inset 0 0 0 1px var(--outline); }
+.guide-note { display:block; font-size:.875rem; margin-top:15px; color:var(--muted); }
+main.guide .compact { grid-template-columns:1fr 28%; padding-block:34px; }
+.compact h1 { font-size:clamp(1.9rem,3vw,2.5rem); }
+main.guide .guide-body { padding-block:clamp(32px,4vw,60px); border-top:1px solid var(--line); }
+.guide-body h2 { margin:0 0 28px; font-size:clamp(1.5rem,2.4vw,2.125rem); line-height:1.2; letter-spacing:-.035em; }
+.guide-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 var(--space); }
+.guide-list article { padding:24px 0; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:14px; }
+.guide-meta { display:flex; gap:12px; align-items:center; flex-wrap:wrap; color:var(--blue); font: .8125rem 'IBM Plex Mono',monospace; }
+.guide-meta small { font:500 .8125rem Inter,sans-serif; color:var(--muted); }
+.guide-meta small:is(.planned,.research) {color:var(--warning);}
+.guide-meta small:is(.done,.published) {color:var(--green);}
+.guide-meta small.progress {color:var(--orange);}
+.guide-copy h3 { font-size:1.25rem; line-height:1.3; margin:0 0 10px; letter-spacing:-.02em; }
+.guide-copy p { color:var(--muted); font-size:1rem; margin:0; max-width:64ch; }
+.guide-path { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:auto; align-items:center;}
+.guide-body .guide-path a,.guide-close a { display:inline-flex; align-items:center; min-height:44px; font-weight:500; color:var(--blue); }
+.guide a:hover:not(.guide-links a) { text-decoration:underline; text-underline-offset:4px; }
+.guide-path button { background:var(--control); color:var(--text); border:0; font:500 .875rem Inter,sans-serif; min-height:44px; padding:8px 14px; border-radius:8px; cursor:pointer; }
+.guide-copy textarea { width:100%; min-height:130px; padding:10px; }
+.commands h3 { font: 1.075rem 'IBM Plex Mono', monospace; overflow-wrap:anywhere; }
+.channels,.timeline { grid-template-columns:minmax(0,1fr); }
+.channels article,.timeline article { display:grid; align-items:center; grid-template-columns:21% 1fr 18%; gap:20px; padding-block:18px; }
+.channels .guide-path,.timeline .guide-path { margin:0; justify-content:end; }
+.channels h3,.timeline h3 { font-size:1.0625rem; margin-bottom:4px; }
+.channels p,.timeline p { font-size:.9375rem; }
+.timeline .guide-meta { padding-left:16px; position:relative; }
+.timeline .guide-meta::before { content:''; position:absolute; height:100%; left:0; width:3px; background:var(--line); border-radius:4px; }
+.timeline .guide-meta:has(.done)::before {background:var(--green);}
+.timeline .guide-meta:has(.progress)::before {background:var(--orange);}
+.timeline .guide-meta:has(.planned)::before {background:var(--warning);}
+.guide-close { background:var(--surface); padding-block:40px; display:flex; gap:14px var(--space); justify-content:space-between; align-items:center; }
+.guide-close p { font-size:clamp(1.125rem,2vw,1.625rem); max-width:54ch; line-height:1.35; letter-spacing:-.025em; margin:0; }
+.guide-close a { flex:none; }
+@media(max-width:900px){
+  main.guide .guide-hero,main.p2p-page .p2p-hero { grid-template-columns:minmax(0,1fr); gap:18px; padding-block:32px; }
+  .guide-hero .illustration,.p2p-hero .illustration { max-width:420px; }
+  .guide-hero.compact .illustration { max-width:235px; }
+  .guide-intro { max-width:70ch; }
+  .guide-close { flex-direction:column; align-items:start; }
+}
+@media(max-width:680px){
+  .guide-list { grid-template-columns:minmax(0,1fr); }
+  .guide-list article { display:flex; align-items:stretch; padding:20px 0; gap:10px; }
+  .guide-list .guide-path { justify-content:start; }
+  .guide-links a { flex:1 1 auto; }
+  .guide-links { margin-top:20px; }
+  .guide-body h2 { margin-bottom:20px; }
+  .guide-copy h3 { font-size:1.125rem; }
+  .commands h3 { font-size:.97rem; }
+}

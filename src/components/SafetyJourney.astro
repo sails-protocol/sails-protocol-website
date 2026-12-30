@@ -1,0 +1,80 @@
+---
+import type {Locale} from '../i18n/content';
+import {localize} from '../i18n/pages';
+import {resource} from '../i18n/resources';
+import NavIcon from './NavIcon.astro';
+interface Props {lang:Locale}
+const {lang}=Astro.props;
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+const steps=[
+  {icon:'wallets',title:t(['Review the offer','Revise a oferta','Revisa la oferta']),body:t(['Check the asset, network, quantity, fees, counterparty conditions and deadline before accepting.','Confira ativo, rede, quantidade, taxas, condições da contraparte e prazo antes de aceitar.','Comprueba activo, red, cantidad, comisiones, condiciones de la contraparte y plazo antes de aceptar.'])},
+  {icon:'safety',title:t(['Authorize with your signer','Autorize com seu assinador','Autoriza con tu firmante']),body:t(['Compare the full destination, amount, network, fee and operation displayed by the signer with the agreement. Keep keys and recovery material private.','Compare o destino completo, valor, rede, taxa e operação exibidos pelo assinador com o acordo. Preserve a privacidade das chaves e do material de recuperação.','Compara el destino completo, importe, red, comisión y operación que muestra el firmante con el acuerdo. Mantén privadas las claves y el material de recuperación.'])},
+  {icon:'traders',title:t(['Verify external payment','Confira o pagamento externo','Verifica el pago externo']),body:t(['A buyer can report a payment. The seller checks actual receipt through the payment method before authorizing release.','O comprador pode informar o pagamento. O vendedor confere o recebimento pelo próprio meio de pagamento antes de autorizar a liberação.','El comprador puede comunicar un pago. El vendedor comprueba el cobro en el propio medio de pago antes de autorizar la liberación.'])},
+  {icon:'cases',title:t(['Check settlement and recovery','Confira liquidação e recuperação','Comprueba liquidación y recuperación']),body:t(['Check the recorded escrow state and transaction confirmation. After an interruption, resume using the supported recovery path for that operation and version.','Confira o estado registrado da garantia e a confirmação da transação. Após uma interrupção, retome pelo caminho de recuperação compatível com a operação e versão.','Comprueba el estado registrado de la garantía y la confirmación de la transacción. Tras una interrupción, reanuda por la vía de recuperación compatible con la operación y versión.'])}
+] as const;
+const scenarios=[
+  {title:t(['Payment marked as sent','Pagamento marcado como enviado','Pago marcado como enviado']),status:t(['Reported by buyer','Informado pelo comprador','Comunicado por el comprador']),body:t(['The seller checks receipt in the external payment account. A payment notification is a participant statement.','O vendedor verifica o recebimento na conta externa. A notificação de pagamento é uma declaração do participante.','El vendedor verifica el cobro en la cuenta externa. El aviso de pago es una declaración del participante.'])},
+  {title:t(['Signing interrupted','Assinatura interrompida','Firma interrumpida']),status:t(['Review recorded state','Consultar estado registrado','Consultar estado registrado']),body:t(['Returning from the signer or closing it leaves an operation to be checked. Consult the recorded state before requesting a new action.','Voltar do assinador ou fechá-lo deixa uma operação a conferir. Consulte o estado registrado antes de solicitar outra ação.','Volver del firmante o cerrarlo deja una operación por comprobar. Consulta el estado registrado antes de solicitar otra acción.'])},
+  {title:t(['Spend awaiting confirmation','Liquidação aguardando confirmação','Liquidación pendiente de confirmación']),status:t(['Network evidence','Evidência da rede','Pruebas de la red']),body:t(['In the Gen-2 regtest candidate, reconciliation checks the recorded spend against the funding output. Operators can consult the documented runbook.','No candidato Gen-2 em regtest, a reconciliação confere a transação registrada com a saída de depósito. Operadores podem consultar o procedimento documentado.','En el candidato Gen-2 en regtest, la reconciliación contrasta la transacción registrada con la salida de depósito. Los operadores pueden consultar el procedimiento documentado.'])}
+];
+---
+<section class="guide-body safety-journey" id="trade-controls">
+  <h2>{t(['Four checks along a trade','Quatro verificações ao longo da negociação','Cuatro comprobaciones durante la operación'])}</h2>
+  <div class="safety-route">
+    {steps.map((step,i)=><article>
+      <div class="route-icon"><NavIcon name={step.icon}/>{i !== steps.length - 1 && <span aria-hidden="true"></span>}</div>
+      <h3>{step.title}</h3><p>{step.body}</p>
+    </article>)}
+  </div>
+  <div class="scenario">
+    <div>
+      <p class="eyebrow">{t(['Illustrative scenarios','Cenários ilustrativos','Escenarios ilustrativos'])}</p>
+      <h3>{t(['What happens when a trade is interrupted?','O que acontece quando a negociação é interrompida?','¿Qué ocurre cuando se interrumpe la operación?'])}</h3>
+      <p>{t(['Select a situation to see the information a participant or operator should verify.','Selecione uma situação para ver o que o participante ou operador deve conferir.','Elige una situación para ver qué debe comprobar el participante u operador.'])}</p>
+    </div>
+    <div>{scenarios.map((item,i)=><details name="safety-scenario" open={i===0}>
+      <summary>{item.title}</summary><p class="scenario-status">{item.status}</p><p>{item.body}</p>
+    </details>)}
+    <a href={resource('gen2',lang).url}>{resource('gen2',lang).name} ↗</a></div>
+  </div>
+</section>
+<section class="guide-body safety-reports">
+  <h2>{t(['Review the evidence','Consulte as evidências','Consulta las pruebas'])}</h2>
+  <div class="safety-record-list">
+    <article><small>Bitcoin · Mainnet · 2026-08-18</small><h3>{t(['Historical escrow rehearsal','Ensaio histórico de garantia','Ensayo histórico de garantía'])}</h3><p>{t(['Public funding and release transactions document a specific MULTISIG flow.','As transações públicas de depósito e liberação documentam um fluxo MULTISIG específico.','Las transacciones públicas de depósito y liberación documentan un flujo MULTISIG concreto.'])}</p><a href={resource('proof',lang).url}>{resource('proof',lang).name} ↗</a></article>
+    <article><small>{t(['Gen-2 · Regtest candidate','Gen-2 · Candidato em regtest','Gen-2 · Candidato en regtest'])}</small><h3>{t(['Settlement reconciliation','Reconciliação da liquidação','Reconciliación de la liquidación'])}</h3><p>{t(['The runbook describes recorded spends, confirmation and recovery in the candidate.','O procedimento descreve transações registradas, confirmação e recuperação no candidato.','El procedimiento describe transacciones registradas, confirmación y recuperación en el candidato.'])}</p><a href={resource('recovery',lang).url}>{resource('recovery',lang).name} ↗</a></article>
+  </div>
+  <a class="evidence-link" href={resource('integrations',lang).url}>{t(['All integration evidence','Todas as evidências de integração','Todas las pruebas de integración'])} →</a>
+</section>
+<section class="guide-body security-contact" id="report-vulnerability">
+  <div><p class="eyebrow">{t(['Responsible disclosure','Divulgação responsável','Divulgación responsable'])}</p><h2>{t(['Report a vulnerability privately','Comunique vulnerabilidades em privado','Comunica vulnerabilidades en privado'])}</h2><p>{t(['The public security policy identifies the reporting channel and scope. Share relevant technical details privately, protecting keys, credentials and personal information. Response depends on severity and maintainer availability.','A política pública de segurança define o canal e o escopo de relatos. Compartilhe os detalhes técnicos em privado, protegendo chaves, credenciais e dados pessoais. A resposta depende da gravidade e da disponibilidade dos mantenedores.','La política pública de seguridad define el canal y el alcance de los informes. Comparte los detalles técnicos en privado, protegiendo claves, credenciales y datos personales. La respuesta depende de la gravedad y la disponibilidad de los responsables.'])}</p></div>
+  <div><a class="contact-btn" href="mailto:social@satsails.com">social@satsails.com ↗</a><a class="policy-link" href={resource('security',lang).url}>{t(['Read SECURITY.md','Consultar SECURITY.md','Consultar SECURITY.md'])} ↗</a></div>
+</section>
+<style>
+  .safety-route {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space)}
+  .route-icon {display:flex;gap:15px;align-items:center;color:var(--blue)}
+  .route-icon :global(svg) {width:44px;height:44px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .route-icon span {height:1px;flex:1;background:var(--line)}
+  article:last-child .route-icon {color:var(--orange)}
+  h3 {font-size:1.18rem;margin:14px 0 8px}
+  p {color:var(--muted);font-size:1rem;line-height:1.6}
+  .scenario {display:grid;grid-template-columns:1fr 1fr;gap:var(--space);background:var(--surface);padding:clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:14px;margin-top:36px}
+  .scenario h3 {font-size:clamp(1.25rem,2.3vw,1.75rem);line-height:1.2}
+  details {border-top:1px solid var(--line);padding:12px 0}
+  summary {cursor:pointer;font-weight:600;min-height:44px;align-content:center}
+  details p {margin:6px 0}
+  .scenario-status {color:var(--orange);font-size:.85rem}
+  a {color:var(--blue);display:inline-flex;align-items:center;min-height:44px}
+  .safety-record-list {display:grid;grid-template-columns:1fr 1fr;gap:var(--space)}
+  .safety-record-list article {border-top:1px solid var(--line);padding:22px 0}
+  .safety-record-list small {color:var(--muted)}
+  .evidence-link {color:var(--orange)}
+  .security-contact {display:grid;grid-template-columns:1.4fr 1fr;gap:var(--space);align-items:center;background:var(--surface)}
+  .security-contact h2 {margin-bottom:10px}
+  .security-contact p {max-width:65ch}
+  .security-contact>div:last-child {display:flex;flex-direction:column;align-items:flex-start}
+  .contact-btn {background:var(--primary);color:var(--on-primary);border-radius:8px;padding:12px 16px;overflow-wrap:anywhere}
+  .policy-link {margin-top:8px}
+  @media(max-width:880px){.safety-route {grid-template-columns:repeat(2,minmax(0,1fr))}.scenario,.security-contact {grid-template-columns:1fr}}
+  @media(max-width:540px){.safety-route,.safety-record-list {grid-template-columns:1fr}.safety-route article {border-bottom:1px solid var(--line);padding-bottom:16px}}
+</style>

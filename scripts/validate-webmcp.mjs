@@ -38,6 +38,11 @@ const maturity = await registered.find(tool => tool.name === expected[2]).execut
 const search = await registered.find(tool => tool.name === expected[3]).execute({ query:'P2P SDK' });
 
 if (!siteMap.routes.some(route => route.id === 'webmcp')) throw new Error('WebMCP route missing from site map.');
+for (const audience of ['wallets','fintechs','operators','developers','agents','traders']) {
+  if (!siteMap.routes.some(route=>route.path==='/en/solutions/'+audience+'/')) {
+    throw new Error('Missing solution for '+audience);
+  }
+}
 if (overview.firstProduct !== '@satsails/p2p-trading-sdk') throw new Error('Current SDK missing from overview.');
 if (maturity.status !== 'experimental-prototype') throw new Error('WebMCP maturity is inaccurate.');
 if (!search.matches.some(route => route.id === 'p2p-trading-sdk')) throw new Error('Resource search did not find the P2P SDK.');

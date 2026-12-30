@@ -1,148 +1,105 @@
 ---
-import MarketIllustration from './MarketIllustration.astro';
-import type { Locale } from '../i18n/content';
-interface Card { title:string; text:string; status?:string }
-interface Props { lang:Locale; path:string; title:string; cards:Card[] }
-const { lang, path, title, cards } = Astro.props;
-const journeyCards = cards.map((card,index)=>({...card,num:`0${index+1}`,hasNext:index<cards.length-1}));
-const t = lang === 'pt-BR' ? {
-  visual:'modelo visual', participants:['WALLET','FINTECH','MERCADO WEB'], semantics:['INTENÇÃO','AUTORIDADE','CONDIÇÕES','EVIDÊNCIA','RESULTADO'], coordination:'SEMÂNTICAS SAILS', external:'EXECUÇÃO EXTERNA', independent:'CONTROLE INDEPENDENTE', request:'SOLICITAÇÃO', evidence:'RETORNO DE EVIDÊNCIA',
-  applications:'APLICAÇÕES E PRODUTOS', interfaces:'SDKs E INTERFACES', modules:'MÓDULOS ABERTOS', kernel:'KERNEL SEMÂNTICO', providers:'PROVEDORES E TRILHOS EXTERNOS', down:'SOLICITAÇÃO VALIDADA', up:'EVIDÊNCIA ATRIBUÍVEL',
-  stable:'SEMÂNTICAS ESTÁVEIS', compose:'COMPÕEM CAPACIDADES', moduleNames:['OpenP2P','OpenSettlement','OpenIdentity','OpenReputation'], products:'PRODUTOS PARA DESENVOLVEDORES', contracts:'CONTRATOS SAILS', providerGroups:['WALLET E ASSINATURA','TRANSPORTE P2P','INTELIGÊNCIA LOCAL','LIQUIDAÇÃO EXTERNA'], maturity:'EVIDÊNCIA E MATURIDADE POR CAMINHO', extensionParts:['ENTRADAS E SAÍDAS','LIMITES DE AUTORIDADE','EVIDÊNCIA EXIGIDA','PROVEDOR SUBSTITUÍVEL'], cannot:'NÃO REDEFINE A VERDADE DO PROTOCOLO', website:'SITE SAILS', tools:'FERRAMENTAS SOMENTE LEITURA', agent:'AGENTE DO NAVEGADOR', noAuthority:'SEM AUTORIDADE FINANCEIRA OU DO PROTOCOLO', nodeFlow:['ENTRADA ACEITA','VALIDAÇÃO DE CONTRATO','EXECUÇÃO DE CAPACIDADE','RETORNO DE EVIDÊNCIA'], operation:'MODELOS DE OPERAÇÃO', operationModels:['INDEPENDENTE: CAMINHO DOCUMENTADO','GERENCIADO: DIREÇÃO','WHITE-LABEL: CONCEITO'], safetyLayers:['CUSTÓDIA EXTERNA','AUTORIZAÇÃO EXPLÍCITA','PROVEDORES LIMITADOS','EVIDÊNCIA ATRIBUÍVEL'], truth:'VERDADE DO PROTOCOLO', same:'MESMAS SEMÂNTICAS ECONÔMICAS', journey:'CAMINHO DE LEITURA', states:'ESTADOS DE INTERFACE', reference:'SUPERFÍCIE DE REFERÊNCIA', canonical:'CONTEXTO E FONTE CANÔNICA', exercises:'EXERCITAM O MESMO PROTOCOLO', doesNotOwn:'NÃO CONTROLA AS SEMÂNTICAS'
-} : lang === 'es' ? {
-  visual:'modelo visual', participants:['WALLET','FINTECH','MERCADO WEB'], semantics:['INTENCIÓN','AUTORIDAD','CONDICIONES','EVIDENCIA','RESULTADO'], coordination:'SEMÁNTICAS SAILS', external:'EJECUCIÓN EXTERNA', independent:'CONTROL INDEPENDIENTE', request:'SOLICITUD', evidence:'RETORNO DE EVIDENCIA',
-  applications:'APLICACIONES Y PRODUCTOS', interfaces:'SDKs E INTERFACES', modules:'MÓDULOS ABIERTOS', kernel:'KERNEL SEMÁNTICO', providers:'PROVEEDORES Y REDES EXTERNAS', down:'SOLICITUD VALIDADA', up:'EVIDENCIA ATRIBUIBLE',
-  stable:'SEMÁNTICAS ESTABLES', compose:'COMPONEN CAPACIDADES', moduleNames:['OpenP2P','OpenSettlement','OpenIdentity','OpenReputation'], products:'PRODUCTOS PARA DESARROLLADORES', contracts:'CONTRATOS SAILS', providerGroups:['WALLET Y FIRMA','TRANSPORTE P2P','INTELIGENCIA LOCAL','LIQUIDACIÓN EXTERNA'], maturity:'EVIDENCIA Y MADUREZ POR RUTA', extensionParts:['ENTRADAS Y SALIDAS','LÍMITES DE AUTORIDAD','EVIDENCIA REQUERIDA','PROVEEDOR REEMPLAZABLE'], cannot:'NO REDEFINE LA VERDAD DEL PROTOCOLO', website:'SITIO SAILS', tools:'HERRAMIENTAS DE SOLO LECTURA', agent:'AGENTE DEL NAVEGADOR', noAuthority:'SIN AUTORIDAD FINANCIERA NI DEL PROTOCOLO', nodeFlow:['ENTRADA ACEPTADA','VALIDACIÓN DE CONTRATO','EJECUCIÓN DE CAPACIDAD','RETORNO DE EVIDENCIA'], operation:'MODELOS DE OPERACIÓN', operationModels:['INDEPENDIENTE: RUTA DOCUMENTADA','ADMINISTRADO: DIRECCIÓN','WHITE-LABEL: CONCEPTO'], safetyLayers:['CUSTODIA EXTERNA','AUTORIZACIÓN EXPLÍCITA','PROVEEDORES LIMITADOS','EVIDENCIA ATRIBUIBLE'], truth:'VERDAD DEL PROTOCOLO', same:'MISMAS SEMÁNTICAS ECONÓMICAS', journey:'RUTA DE LECTURA', states:'ESTADOS DE INTERFAZ', reference:'SUPERFICIE DE REFERENCIA', canonical:'CONTEXTO Y FUENTE CANÓNICA', exercises:'EJERCITAN EL MISMO PROTOCOLO', doesNotOwn:'NO CONTROLA LAS SEMÁNTICAS'
-} : {
-  visual:'visual model', participants:['WALLET','FINTECH','WEB MARKET'], semantics:['INTENT','AUTHORITY','CONDITIONS','EVIDENCE','OUTCOME'], coordination:'SAILS SEMANTICS', external:'EXTERNAL EXECUTION', independent:'INDEPENDENT CONTROL', request:'REQUEST', evidence:'EVIDENCE RETURN',
-  applications:'APPLICATIONS AND PRODUCTS', interfaces:'SDKs AND INTERFACES', modules:'OPEN MODULES', kernel:'SEMANTIC KERNEL', providers:'EXTERNAL PROVIDERS AND RAILS', down:'VALIDATED REQUEST', up:'ATTRIBUTABLE EVIDENCE',
-  stable:'STABLE SEMANTICS', compose:'COMPOSE CAPABILITIES', moduleNames:['OpenP2P','OpenSettlement','OpenIdentity','OpenReputation'], products:'DEVELOPER PRODUCTS', contracts:'SAILS CONTRACTS', providerGroups:['WALLET AND SIGNING','P2P TRANSPORT','LOCAL INTELLIGENCE','EXTERNAL SETTLEMENT'], maturity:'EVIDENCE AND MATURITY PER PATH', extensionParts:['INPUTS AND OUTPUTS','AUTHORITY BOUNDARIES','REQUIRED EVIDENCE','REPLACEABLE PROVIDER'], cannot:'DOES NOT REDEFINE PROTOCOL TRUTH', website:'SAILS WEBSITE', tools:'READ-ONLY TOOLS', agent:'BROWSER AGENT', noAuthority:'NO FINANCIAL OR PROTOCOL AUTHORITY', nodeFlow:['ACCEPTED INPUT','CONTRACT VALIDATION','CAPABILITY EXECUTION','EVIDENCE RETURN'], operation:'OPERATING MODELS', operationModels:['INDEPENDENT: DOCUMENTED PATH','MANAGED: DIRECTION','WHITE-LABEL: CONCEPT'], safetyLayers:['EXTERNAL CUSTODY','EXPLICIT AUTHORIZATION','BOUNDED PROVIDERS','ATTRIBUTABLE EVIDENCE'], truth:'PROTOCOL TRUTH', same:'SAME ECONOMIC SEMANTICS', journey:'READING PATH', states:'INTERFACE STATES', reference:'REFERENCE SURFACE', canonical:'STRUCTURED CONTEXT AND CANONICAL SOURCE', exercises:'EXERCISE THE SAME PROTOCOL', doesNotOwn:'DOES NOT OWN SEMANTICS'
-};
+import Sail from './Sail.astro';
+import Seascape from './Seascape.astro';
+import type { ComponentProps } from 'astro/types';
+type SeaScene = ComponentProps<typeof Seascape>['scene'];
+interface Props { scene:SeaScene|'anatomy'|'bridge' }
+const {scene} = Astro.props;
+const coast = ['bridge','market','anatomy','node','extension','cases','liquidity','sdk'].includes(scene);
 ---
-
-{path === 'protocol' ? (
-  <section class="specific-diagram protocol-map" aria-label={`${title} ${t.visual}`}>
-    <div class="participant-row">{t.participants.map((item,i)=><article><small>0{i+1}</small><b>{item}</b><span>{t.independent}</span></article>)}</div>
-    <div class="direction request"><span>{t.request}</span><i></i></div>
-    <div class="semantic-core"><small>{t.coordination}</small><div>{t.semantics.map(item=><b>{item}</b>)}</div></div>
-    <div class="direction evidence"><i></i><span>{t.evidence}</span></div>
-    <div class="external-row"><span>BITCOIN</span><span>LIGHTNING</span><span>LIQUID</span><span>STABLECOINS</span><b>{t.external}</b></div>
-  </section>
-) : path === 'anatomy' ? (
-  <section class="specific-diagram anatomy-stack" aria-label={`${title} ${t.visual}`}>
-    <div class="stack-label down-label">↓ {t.down}</div>
-    <div class="stack-label up-label">↑ {t.up}</div>
-    <article><small>01</small><div><b>{t.applications}</b><span>{cards[0]?.text}</span></div></article>
-    <article><small>02</small><div><b>{t.interfaces}</b><span>TypeScript · API · WebMCP · native targets</span></div></article>
-    <article><small>03</small><div><b>{t.modules}</b><span>{cards[2]?.text}</span></div></article>
-    <article class="kernel-layer"><small>04</small><div><b>{t.kernel}</b><span>{cards[0]?.text}</span></div></article>
-    <article><small>05</small><div><b>{cards[3]?.title}</b><span>{cards[3]?.text}</span></div></article>
-    <article><small>06</small><div><b>{t.providers}</b><span>{cards[4]?.text}</span></div></article>
-  </section>
-) : path === 'sdks' ? (
-  <section class="specific-diagram sdk-composition" aria-label={`${title} ${t.visual}`}>
-    <div class="semantics-root"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><div><small>SAILS PROTOCOL</small><b>{t.stable}</b></div></div>
-    <div class="composition-arrow"><span>{t.compose}</span></div>
-    <div class="module-band">{t.moduleNames.map((item,i)=><span class:list={{active:i===0}}>{item}</span>)}</div>
-    <div class="product-label">{t.products}</div>
-    <div class="sdk-products">{cards.map((card,i)=><article class:list={{current:i===0}}><small>{card.status}</small><b>{card.title}</b><span>{i===0?'TypeScript':'Research / Direction'}</span></article>)}</div>
-  </section>
-) : path === 'integrations' ? (
-  <section class="specific-diagram integration-map" aria-label={`${title} ${t.visual}`}>
-    <div class="provider-grid">{t.providerGroups.map((group,i)=><article><small>0{i+1}</small><b>{group}</b><span>{cards[i]?.title}</span><em>{cards[i]?.status}</em></article>)}</div>
-    <div class="adapter-lines" aria-hidden="true">{t.providerGroups.map(()=><i></i>)}</div>
-    <div class="contract-core"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><div><small>SAILS</small><b>{t.contracts}</b></div></div>
-    <div class="maturity-band"><b>{t.maturity}</b><span>{cards.slice(4).map(card=>card.title).join(' · ')}</span></div>
-  </section>
-) : path === 'developers/open-extension' ? (
-  <section class="specific-diagram extension-boundary" aria-label={`${title} ${t.visual}`}>
-    <div class="extension-kernel"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><small>SAILS</small><b>{t.kernel}</b></div>
-    <div class="extension-contracts">{t.extensionParts.map((part,i)=><article><small>0{i+1}</small><b>{part}</b><span>{cards[i]?.status}</span></article>)}</div>
-    <div class="truth-boundary">{t.cannot}</div>
-  </section>
-) : path === 'developers/webmcp' ? (
-  <section class="specific-diagram webmcp-flow" aria-label={`${title} ${t.visual}`}>
-    <article class="web-surface"><small>01</small><b>{t.website}</b><span>document · metadata · WebMCP</span></article><i>→</i>
-    <div class="tool-surface"><small>02 · {t.tools}</small>{cards.map(card=><b>{card.title}</b>)}</div><i>→</i>
-    <article class="agent-surface"><small>03</small><b>{t.agent}</b><span>inspect · query · discover</span></article>
-    <div class="authority-stop"><span>×</span><b>{t.noAuthority}</b></div>
-  </section>
-) : path === 'products/sails-node' ? (
-  <section class="specific-diagram node-runtime" aria-label={`${title} ${t.visual}`}>
-    <div class="runtime-flow">{t.nodeFlow.map((stage,idx)=><Fragment><article class:list={{execution:idx===2}}><small>0{idx+1}</small><b>{stage}</b></article>{idx<3&&<i>→</i>}</Fragment>)}</div>
-    <div class="runtime-boundary"><b>SAILS NODE RUNTIME</b><span>{cards.slice(0,3).map(card=>card.title).join(' · ')}</span></div>
-    <div class="operation-label">{t.operation}</div><div class="operation-models">{t.operationModels.map((model,i)=><span class:list={{documented:i===0}}>{model}</span>)}</div>
-  </section>
-) : path === 'safety-center' ? (
-  <section class="specific-diagram safety-gates" aria-label={`${title} ${t.visual}`}>
-    <div class="safety-track">{t.safetyLayers.map((layer,idx)=><Fragment><article><small>0{idx+1}</small><b>{layer}</b><span>{cards[idx]?.status}</span></article>{idx<3&&<i>→</i>}</Fragment>)}</div>
-    <div class="truth-core"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><div><small>SAILS</small><b>{t.truth}</b></div></div>
-    <div class="safety-rule">{cards.map(card=>card.title).join(' · ')}</div>
-  </section>
-) : path === 'developers' ? (
-  <section class="specific-diagram developer-surfaces" aria-label={`${title} ${t.visual}`}>
-    <div class="surface-columns">{cards.map((card,i)=><article><small>0{i+1}</small><b>{card.title}</b><span>{card.status}</span><p>{card.text}</p></article>)}</div>
-    <div class="shared-semantics"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><b>{t.same}</b></div>
-  </section>
-) : path === 'developers/documentation' ? (
-  <section class="specific-diagram docs-journey" aria-label={`${title} ${t.visual}`}>
-    <div class="journey-label">{t.journey}</div><div class="journey-track">{journeyCards.map(card=><div class="journey-unit"><article><small>{card.num}</small><b>{card.title}</b><span>{card.status}</span></article>{card.hasNext&&<i>→</i>}</div>)}</div>
-    <div class="canonical-destination">GitHub · docs · tests · evidence</div>
-  </section>
-) : path === 'products/ui-kit' ? (
-  <section class="specific-diagram ui-storyboard" aria-label={`${title} ${t.visual}`}>
-    <div class="story-label">{t.states}</div><div class="screen-row">{cards.map((card,idx)=><article><header><i></i><i></i><i></i></header><small>0{idx+1}</small><b>{card.title}</b><div><span></span><span></span><span></span></div></article>)}</div>
-    <div class="direction-banner">RESEARCH / DIRECTION</div>
-  </section>
-) : path === 'products/sails-market' ? (
-  <section class="specific-diagram market-reference" aria-label={`${title} ${t.visual}`}>
-    <div class="market-participants"><span>WALLET</span><span>FINTECH</span><span>WEB</span></div><div class="market-arrows">↓ &nbsp; ↓ &nbsp; ↓</div>
-    <div class="market-example"><MarketIllustration lang={lang}/></div>
-    <div class="market-execution"><span>BITCOIN</span><span>STABLECOINS</span><span>{lang==='pt-BR'?'PROVEDORES EXTERNOS':lang==='es'?'PROVEEDORES EXTERNOS':'EXTERNAL PROVIDERS'}</span></div>
-  </section>
-) : path === 'explore-ai' ? (
-  <section class="specific-diagram ai-context" aria-label={`${title} ${t.visual}`}>
-    <div class="assistant-grid">{cards.map((card,idx)=><article><i>{['C','◉','✦','G'][idx]}</i><div><b>{card.title}</b><small>{card.status}</small></div></article>)}</div>
-    <div class="context-bridge">↔</div><div class="source-context"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><small>SAILS</small><b>{t.canonical}</b><span>docs · GitHub · WebMCP</span></div>
-  </section>
-) : path === 'case-studies' ? (
-  <section class="specific-diagram case-pair" aria-label={`${title} ${t.visual}`}>
-    <div class="case-products">{cards.map((card,i)=><article><small>0{i+1} · {card.status}</small><b>{card.title}</b><p>{card.text}</p></article>)}</div>
-    <div class="case-connection"><span>{t.exercises}</span><i></i></div><div class="case-protocol"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><b>SAILS PROTOCOL</b><small>{t.doesNotOwn}</small></div>
-  </section>
-) : (
-  <section class="specific-diagram unsupported-visual" aria-label={`${title} ${t.visual}`}><b>SAILS PROTOCOL</b></section>
-)}
-
+<div class="illustration" aria-hidden="true">
+  {coast ? (
+    <svg viewBox="0 0 600 362" fill="none">
+      <defs>
+        <linearGradient id="tide" x2="0" y2="1">
+          <stop stop-color="#408afa" stop-opacity=".54"/><stop offset="1" stop-color="#327aea" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="sun" x2="0" y2="1">
+          <stop stop-color="#ff7824"/><stop offset="1" stop-color="#ffc465"/>
+        </linearGradient>
+      </defs>
+      <g class="sky">
+        <circle cx="364" cy="155" r="116" stroke="#ff8028" opacity=".28" stroke-dasharray="2 8" stroke-width="2"/>
+        <circle cx="364" cy="155" r="90" fill="url(#sun)"/>
+        <path d="M32 232 134 169 187 192 255 137 362 203 443 167 516 196 584 230V254H32Z" fill="#355281" opacity=".42"/>
+        <path d="m26 236 82-41 51 14 48-17 75 37 98-21 98-56 94 79v39H26Z" fill="#204276"/>
+        <path d="M9 245Q90 209 173 237T325 235 506 220L590 247V282H9Z" fill="#22519d"/>
+        <path d="M107 92q10-3 17 5 5-10 15-10m-56 29q8-2 12 4 4-6 11-6m43-46q6-1 11 4 2-7 11-8" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      {scene==='market' ? <g>
+        <path d="M339 257V172H539V257Z" fill="#182e54"/>
+        <path d="M354 235v-47h49v47m14 0v-47h44v47m16 0v-47h47v47" fill="#498def"/>
+        <path d="M320 170l40-50h157l38 50v8H320Z" fill="#f77819"/>
+        <path d="m360 120-40 50h43l26-50zm52 0-10 50h40l-2-50zm51 0 16 50h43l-31-50z" fill="#fff2d8"/>
+        <path d="M325 170h228" stroke="#fda552" stroke-width="6"/>
+        <path d="M438 120V64l49 14-49 13" fill="#438af9" stroke="#438af9" stroke-width="3"/>
+        <path d="M279 238h288m-266 0v41m70-41v39m116-39v41m64-41v38" stroke="#6383b0" stroke-width="9"/>
+      </g> : scene==='node' ? <g>
+        <path d="M353 235 391 104h49l38 131Z" fill="#6f91b8"/>
+        <path d="M391 104h49l10 34h-69Zm-21 71h91l10 34H360Z" fill="#ff7824"/>
+        <path d="M384 104V73l31-25 33 25v31Z" fill="#18376c"/>
+        <path d="M392 95V76h48v19Z" fill="#fff0be"/>
+        <path d="M395 87 89 136v62L395 95Z" fill="#ffb645" opacity=".24"/>
+        {[0,1,2].map(i=><path class="pulse" style={`animation-delay:${i*.38}s`} d={`M${461+i*21} ${65-i*16}q${14+i*13} ${20+i*16} 0 ${40+i*32}`} stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>)}
+        <path d="M299 256 368 220h98l79 36Z" fill="#294269"/>
+      </g> : scene==='anatomy' ? <g>
+        {[4,3,2,1,0].map(i=><g style={`animation-delay:${(4-i)*.1}s`} class="slab">
+          <path d={`M289 ${96+i*34}l125-52 125 52v13l-125 54-125-54Z`} fill={i===2?'#c24d10':'#144eb1'}/>
+          <path d={`M289 ${96+i*34}l125-52 125 52-125 54Z`} fill={i===2?'#ff8426':'#4994ff'}/>
+          <path d={`M414 ${150+i*34}l125-54v13l-125 54Z`} fill="#0b1b3e" opacity=".28"/>
+        </g>)}
+        <path d="m369 99 44-21 48 21-48 20Z" stroke="#d4eeff" stroke-width="2"/>
+        <circle cx="414" cy="98" r="7" fill="white"/>
+      </g> : scene==='sdk' ? <g>
+        <path d="M256 242H566M289 242v45m222-45v45" stroke="#729ac5" stroke-width="12"/>
+        {[0,1,2].map(i=><g class="slab" transform={`translate(${i===2?408:351+i*114} ${i===2?69:162})`}>
+          <path d="M-51-5 0-29 51-5 0 20Z" fill={i===2?'#ffb051':'#7bb6ff'}/>
+          <path d="M-51-5 0 20v56l-51-25Z" fill={i===2?'#ff7a1b':'#428bfb'}/>
+          <path d="M51-5 0 20v56l51-25Z" fill={i===2?'#cb4e0b':'#1a55b5'}/>
+          <path d="M-34-13 17 12v23l12-6V6L-22-19Z" fill="#fff" opacity=".65"/>
+          <path d="M-40 31l18 9m-18-1 10 5" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        </g>)}
+      </g> : scene==='extension' ? <g>
+        <path d="M168 244q60-12 60-56v-56h77M548 258q-71 0-71-68v-58h-79" stroke="#7ab4ff" stroke-width="12"/>
+        <path d="M300 87h34v90h-34q-42 0-42-45t42-45Z" fill="#458afa"/>
+        <path d="M329 82v100" stroke="#93c6ff" stroke-width="15" stroke-linecap="round"/>
+        <path d="M397 111h-42m42 42h-42" stroke="#fff1c7" stroke-width="11" stroke-linecap="round"/>
+        <path d="M386 87h30q43 0 43 45t-43 45h-30Z" fill="#fb6a15"/>
+        <path d="M391 82v100" stroke="#ffae55" stroke-width="15" stroke-linecap="round"/>
+        <path d="M358 76V49m-16 31-17-26m49 26 17-26" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" class="pulse"/>
+      </g> : scene==='bridge' ? <g>
+        <path d="M41 191Q147 182 183 91Q299 234 423 91Q452 166 563 191" stroke="#8dbbff" stroke-width="3"/>
+        {[71,103,133,218,250,282,315,347,379,468,500,532].map((x,i)=><path d={`M${x} ${[187,179,159,126,148,160,162,152,133,155,172,183][i]}V197`} stroke="#9db3d6" stroke-width="2"/>)}
+        <path d="M182 263V86m241 177V86" stroke="#759bd0" stroke-width="14"/>
+        <path d="M30 203H570" stroke="#183463" stroke-width="14"/>
+        <path d="M30 194H570" stroke="#85b6ff" stroke-width="6"/>
+        <path d="M177 89V49l37 13-37 13m241 14V49l37 13-37 13" fill="#f97316"/>
+        <path class="crossing" d="M33 192H567" stroke="#ff8b35" stroke-linecap="round" stroke-width="6" stroke-dasharray="8 52"/>
+      </g> : <path d="M122 201Q298 33 488 201" stroke="#adcfff" stroke-width="3" stroke-dasharray="5 9"/>}
+      <path d="M8 255q64-13 144 0t147 0 148 0 145 0v56Q300 360 8 310Z" fill="url(#tide)"/>
+      {scene==='liquidity'||scene==='cases' ? <>
+        <Sail x={129} y={266} size={.92} flag/><Sail x={466} y={269} size={.8} tone={1} mirror/>
+        {scene==='liquidity'&&<Sail x={297} y={249} size={.56} tone={2}/>}
+      </> : scene==='bridge' ? <>
+        <Sail x={127} y={270} size={.69}/><Sail x={503} y={266} size={.56} tone={1} mirror/>
+      </> : <Sail x={153} y={266} size={1.1} flag tone={scene==='market'?4:0}/>}
+      <path d="M8 278q66-13 142 0t149 0 150 0 143 0L560 301Q300 324 40 301Z" fill="#3578e4" opacity=".64"/>
+      <path d="M44 306q65-12 128 0t128 0 128 0 128 0L495 329Q297 350 105 329Z" fill="#3679e1" opacity=".32"/>
+      <path d="M66 292h39m9 0h11m81 20h32m105-42h27m8 0h9m25 31h46m16 0h16" stroke="#b8d9ff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  ) : <Seascape scene={scene as SeaScene}/>}
+</div>
 <style>
-  .market-example{width:min(100%,720px);margin:16px auto;text-align:left}
-
-  .specific-diagram{position:relative;margin:0 var(--gutter) 48px;border:1px solid var(--line);background:linear-gradient(color-mix(in srgb,var(--text) 2.5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 2.5%,transparent) 1px,transparent 1px),var(--canvas);background-size:42px 42px;overflow:hidden}
-  .protocol-map{min-height:690px;padding:24px 6%;display:grid;grid-template-rows:auto 50px 1fr 50px auto;gap:14px}
-  .participant-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.participant-row article{padding:17px;border:1px solid var(--line);background:var(--surface);display:grid;grid-template-columns:auto 1fr;gap:7px 12px}.participant-row small{grid-row:1/3;color:var(--blue);font-size:0.75rem}.participant-row b{font-size:0.75rem}.participant-row span{color:var(--muted);font-size:0.75rem}
-  .direction{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.direction i{width:1px;height:34px;background:linear-gradient(var(--blue),var(--orange));position:relative}.direction i:after{content:"";position:absolute;bottom:0;left:-3px;width:6px;height:6px;border-right:1px solid var(--orange);border-bottom:1px solid var(--orange);transform:rotate(45deg)}.evidence i{transform:rotate(180deg)}
-  .semantic-core{align-self:center;padding:28px;border:1px solid var(--orange);background:color-mix(in srgb,var(--orange) 6%,transparent);box-shadow:0 0 50px color-mix(in srgb,var(--orange) 8%,transparent)}.semantic-core>small{display:block;margin-bottom:20px;color:var(--orange);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.semantic-core>div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.semantic-core b{padding:16px 8px;border:1px solid var(--line);background:var(--canvas);font-size:0.75rem;text-align:center}
-  .external-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.external-row span{padding:13px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:0.75rem;text-align:center}.external-row b{grid-column:1/-1;color:var(--orange);font-size:0.75rem;letter-spacing:.03em;text-align:center}
-  .anatomy-stack{min-height:760px;padding:24px 13%}.anatomy-stack article{position:relative;min-height:92px;margin-bottom:13px;padding:18px 20px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);display:grid;grid-template-columns:42px 1fr;align-items:center}.anatomy-stack article:after{content:"";position:absolute;bottom:-14px;left:50%;width:1px;height:13px;background:var(--blue)}.anatomy-stack article:last-child:after{display:none}.anatomy-stack article>small{color:var(--blue);font-size:0.75rem}.anatomy-stack article div{display:flex;flex-direction:column;gap:7px}.anatomy-stack b{font-size:0.875rem}.anatomy-stack span{color:var(--muted);font-size:0.75rem}.anatomy-stack .kernel-layer{border-color:var(--orange);background:linear-gradient(90deg,color-mix(in srgb,var(--orange) 13%,transparent),color-mix(in srgb,var(--surface) 94%,transparent));box-shadow:0 0 35px color-mix(in srgb,var(--orange) 8%,transparent)}.anatomy-stack .kernel-layer small{color:var(--orange)}.stack-label{position:absolute;top:50%;writing-mode:vertical-rl;color:var(--muted);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.down-label{left:5%;transform:translateY(-50%)}.up-label{right:5%;transform:translateY(-50%) rotate(180deg);color:var(--orange)}
-  .sdk-composition{min-height:auto;padding:32px 7%;display:flex;flex-direction:column;align-items:stretch}.semantics-root{align-self:center;min-width:300px;padding:18px 25px;border:1px solid var(--orange);background:var(--surface);display:flex;align-items:center;gap:14px}.semantics-root small{display:block;color:var(--muted);font-size:0.75rem}.semantics-root b{display:block;margin-top:5px;font-size:0.875rem}.composition-arrow{height:90px;display:flex;align-items:center;justify-content:center}.composition-arrow:before{content:"";width:1px;height:70px;background:linear-gradient(var(--orange),var(--blue))}.composition-arrow span{margin-left:13px;color:var(--muted);font-size:0.75rem;letter-spacing:.03em}.module-band{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.module-band span{padding:16px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:0.75rem;text-align:center}.module-band .active{border-color:var(--orange);color:var(--orange)}.product-label{margin:24px 0 13px;color:var(--blue);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.sdk-products{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sdk-products article{min-height:150px;padding:17px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.sdk-products small{color:var(--muted);font-size:0.75rem}.sdk-products b{margin:auto 0 8px;font-size:0.875rem}.sdk-products span{color:var(--muted);font-size:0.75rem}.sdk-products .current{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 8%,transparent)}.sdk-products .current small,.sdk-products .current span{color:var(--orange)}
-  .integration-map{min-height:690px;padding:24px 7%;display:grid;grid-template-rows:auto 85px 1fr auto;align-items:center}.provider-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.provider-grid article{min-height:145px;padding:15px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.provider-grid small{color:var(--blue);font-size:0.75rem}.provider-grid b{margin:20px 0 8px;font-size:0.75rem}.provider-grid span{font-size:0.75rem}.provider-grid em{margin-top:auto;color:var(--muted);font-size:0.75rem;font-style:normal}.adapter-lines{height:85px;display:grid;grid-template-columns:repeat(4,1fr)}.adapter-lines i{justify-self:center;width:1px;height:100%;background:linear-gradient(var(--blue),var(--orange))}.contract-core{justify-self:center;min-width:280px;padding:20px 25px;border:1px solid var(--orange);background:var(--surface);display:flex;align-items:center;gap:15px;box-shadow:0 0 45px color-mix(in srgb,var(--orange) 10%,transparent)}.contract-core small{display:block;color:var(--muted);font-size:0.75rem}.contract-core b{display:block;margin-top:5px;font-size:0.9375rem}.maturity-band{margin-top:24px;padding:15px;border:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:0.75rem}.maturity-band b{color:var(--orange)}
-  .extension-boundary{min-height:680px;padding:32px 8%;display:grid;grid-template-columns:.6fr 1.4fr;gap:7%;align-items:center}.extension-kernel{width:210px;height:210px;border:1px solid var(--orange);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 28px color-mix(in srgb,var(--orange) 6%,transparent)}.extension-kernel small{margin-top:10px;color:var(--muted);font-size:0.75rem}.extension-kernel b{margin-top:5px;font-size:0.75rem}.extension-contracts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.extension-contracts article{min-height:135px;padding:18px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.extension-contracts small{color:var(--blue);font-size:0.75rem}.extension-contracts b{margin:auto 0 8px;font-size:0.75rem}.extension-contracts span{color:var(--muted);font-size:0.75rem}.truth-boundary{grid-column:1/-1;margin-top:25px;padding:13px;border:1px solid color-mix(in srgb,var(--orange) 40%,transparent);color:var(--orange);font-size:0.75rem;font-weight:600;letter-spacing:.03em;text-align:center}
-  .webmcp-flow{min-height:610px;padding:32px 6%;display:grid;grid-template-columns:.8fr auto 1.35fr auto .8fr;gap:20px;align-items:center}.webmcp-flow>i{color:var(--orange);font-size:1.375rem;font-style:normal}.web-surface,.agent-surface{min-height:190px;padding:20px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.web-surface small,.agent-surface small{color:var(--blue);font-size:0.75rem}.web-surface b,.agent-surface b{margin:auto 0 10px;font-size:0.9375rem}.web-surface span,.agent-surface span{color:var(--muted);font-size:0.75rem}.tool-surface{padding:20px;border:1px solid var(--orange);background:color-mix(in srgb,var(--orange) 6%,transparent);display:grid;gap:7px}.tool-surface small{margin-bottom:8px;color:var(--orange);font-size:0.75rem}.tool-surface b{padding:11px;border:1px solid var(--line);background:var(--canvas);font-size:0.75rem}.authority-stop{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:0.75rem;letter-spacing:.03em}.authority-stop span{color:var(--orange);font-size:1.125rem}
-  .node-runtime{min-height:650px;padding:32px 6%;display:flex;flex-direction:column;justify-content:center}.runtime-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:center}.runtime-flow>i{color:var(--blue);font-size:1.125rem;font-style:normal}.runtime-flow article{min-height:120px;padding:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.runtime-flow article small{color:var(--blue);font-size:0.75rem}.runtime-flow article b{margin:auto 0;font-size:0.75rem}.runtime-flow .execution{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 7%,transparent)}.runtime-boundary{margin:35px 0;padding:16px;border:1px solid var(--orange);display:flex;justify-content:space-between;gap:20px}.runtime-boundary b{font-size:0.75rem;color:var(--orange)}.runtime-boundary span{color:var(--muted);font-size:0.75rem}.operation-label{color:var(--blue);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.operation-models{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.operation-models span{padding:15px;border:1px solid var(--line);color:var(--muted);font-size:0.75rem}.operation-models .documented{border-color:var(--green);color:var(--green)}
-  .safety-gates{min-height:640px;padding:32px 6%;display:flex;flex-direction:column;justify-content:center}.safety-track{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:9px;align-items:center}.safety-track>i{color:var(--orange);font-size:1.125rem;font-style:normal}.safety-track article{min-height:135px;padding:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.safety-track small{color:var(--blue);font-size:0.75rem}.safety-track b{margin:auto 0 7px;font-size:0.75rem}.safety-track span{color:var(--muted);font-size:0.75rem}.truth-core{align-self:center;margin:24px 0 30px;min-width:260px;padding:17px 25px;border:1px solid var(--orange);display:flex;align-items:center;gap:13px;background:color-mix(in srgb,var(--orange) 7%,transparent)}.truth-core small{color:var(--muted);font-size:0.75rem}.truth-core b{display:block;font-size:0.75rem}.safety-rule{color:var(--muted);font-size:0.75rem;text-align:center}
-  .developer-surfaces{min-height:640px;padding:32px 6%;display:flex;flex-direction:column;justify-content:center}.surface-columns{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.surface-columns article{min-height:auto;padding:18px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.surface-columns small{color:var(--blue);font-size:0.75rem}.surface-columns b{margin:24px 0 10px;font-size:0.875rem}.surface-columns span{color:var(--orange);font-size:0.75rem}.surface-columns p{margin-top:auto;color:var(--muted);font-size:0.75rem}.shared-semantics{align-self:center;margin-top:24px;padding:14px 25px;border:1px solid var(--orange);display:flex;align-items:center;gap:13px;background:color-mix(in srgb,var(--orange) 7%,transparent)}.shared-semantics b{font-size:0.75rem;letter-spacing:.03em}
-  .docs-journey{min-height:560px;padding:32px 6%;display:flex;flex-direction:column;justify-content:center}.journey-label{margin-bottom:30px;color:var(--blue);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.journey-track{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center}.journey-unit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.journey-unit>i{color:var(--orange);font-size:1.125rem;font-style:normal}.journey-track article{min-height:160px;padding:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.journey-track small{color:var(--blue);font-size:0.75rem}.journey-track b{margin:auto 0 8px;font-size:0.75rem}.journey-track span{color:var(--muted);font-size:0.75rem}.canonical-destination{align-self:center;margin-top:24px;padding:14px 20px;border:1px solid var(--orange);color:var(--orange);font-size:0.75rem;letter-spacing:.03em}
-  .ui-storyboard{min-height:620px;padding:32px 6%}.story-label{margin-bottom:25px;color:var(--blue);font-size:0.75rem;font-weight:600;letter-spacing:.03em}.screen-row{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.screen-row article{min-height:auto;border:1px solid var(--line);background:var(--surface);padding:0 17px 20px;display:flex;flex-direction:column}.screen-row header{height:38px;margin:0 -17px 20px;padding:14px;display:flex;gap:5px;border-bottom:1px solid var(--line)}.screen-row header i{width:5px;height:5px;border-radius:50%;background:var(--muted)}.screen-row small{color:var(--blue);font-size:0.75rem}.screen-row b{margin:24px 0 25px;font-size:0.8125rem}.screen-row article>div{display:grid;gap:10px;margin-top:auto}.screen-row article>div span{height:34px;border:1px solid var(--line);background:var(--canvas)}.screen-row article>div span:last-child{border-color:var(--orange)}.direction-banner{margin-top:28px;padding:12px;border:1px solid var(--line);color:var(--muted);font-size:0.75rem;text-align:center}
-  .market-reference{min-height:0;padding:24px 8%;display:flex;flex-direction:column;align-items:center}.market-participants,.market-execution{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.market-participants span,.market-execution span{padding:14px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:0.75rem;text-align:center}.market-arrows{height:65px;padding:20px;color:var(--blue);font-size:1.125rem;letter-spacing:.03em}.market-execution{margin-top:32px}
-  .ai-context{min-height:610px;padding:32px 8%;display:grid;grid-template-columns:1.2fr auto .8fr;gap:24px;align-items:center}.assistant-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.assistant-grid article{min-height:140px;padding:18px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:15px}.assistant-grid article>i{width:42px;height:42px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:1rem;font-style:normal}.assistant-grid b{display:block;font-size:0.875rem}.assistant-grid small{display:block;margin-top:7px;color:var(--green);font-size:0.75rem}.context-bridge{color:var(--blue);font-size:1.375rem}.source-context{min-height:230px;padding:25px;border:1px solid var(--orange);background:color-mix(in srgb,var(--orange) 6%,transparent);display:flex;flex-direction:column;align-items:flex-start}.source-context>small{margin-top:18px;color:var(--orange);font-size:0.75rem}.source-context>b{margin:8px 0 auto;font-size:0.9375rem}.source-context>span:last-child{color:var(--muted);font-size:0.75rem}
-  .case-pair{min-height:650px;padding:32px 7%;display:grid;grid-template-columns:1fr auto .65fr;gap:35px;align-items:center}.case-products{display:grid;gap:12px}.case-products article{min-height:auto;padding:22px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}.case-products small{color:var(--blue);font-size:0.75rem}.case-products b{margin:24px 0 8px;font-size:1rem}.case-products p{margin-top:auto;color:var(--muted);font-size:0.75rem}.case-connection{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:0.75rem;writing-mode:vertical-rl}.case-connection i{width:1px;height:100px;background:linear-gradient(var(--blue),var(--orange))}.case-protocol{min-height:260px;padding:25px;border:1px solid var(--orange);background:color-mix(in srgb,var(--orange) 6%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.case-protocol b{margin:16px 0 8px;font-size:0.9375rem}.case-protocol small{color:var(--muted);font-size:0.75rem}
-  .unsupported-visual{min-height:240px;display:grid;place-items:center;color:var(--orange)}
-  @media(max-width:700px){.specific-diagram{margin:0 18px 32px}.protocol-map{min-height:760px;padding:28px 18px}.participant-row{grid-template-columns:1fr}.participant-row article{min-height:62px}.semantic-core>div{grid-template-columns:1fr 1fr}.semantic-core b:last-child{grid-column:1/-1}.external-row{grid-template-columns:1fr 1fr}.anatomy-stack{min-height:0;padding:35px 25px}.anatomy-stack article{grid-template-columns:30px 1fr}.stack-label{display:none}.sdk-composition{min-height:0;padding:36px 18px}.semantics-root{min-width:0;width:100%}.module-band,.sdk-products{grid-template-columns:1fr 1fr}.sdk-products article{min-height:125px}.integration-map{min-height:0;padding:30px 18px;display:block}.provider-grid{grid-template-columns:1fr 1fr}.provider-grid article{min-height:125px}.adapter-lines{display:none}.contract-core{min-width:0;margin:28px 0}.maturity-band{flex-direction:column}.extension-boundary{min-height:0;padding:24px 18px;grid-template-columns:1fr}.extension-kernel{justify-self:center}.extension-contracts{margin-top:35px}.webmcp-flow{min-height:0;padding:38px 18px;grid-template-columns:1fr}.webmcp-flow>i{transform:rotate(90deg);text-align:center}.authority-stop{grid-column:auto}.node-runtime,.safety-gates{min-height:0;padding:24px 18px}.runtime-flow,.safety-track{grid-template-columns:1fr}.runtime-flow>i,.safety-track>i{transform:rotate(90deg);text-align:center}.runtime-boundary{flex-direction:column}.operation-models{grid-template-columns:1fr}.truth-core{min-width:0;width:100%}}
-  @media(max-width:700px){.developer-surfaces,.docs-journey,.ui-storyboard,.market-reference,.ai-context,.case-pair{min-height:0;padding:24px 18px}.surface-columns,.screen-row{grid-template-columns:1fr 1fr}.surface-columns article{min-height:auto}.journey-track{grid-template-columns:1fr}.journey-unit{grid-template-columns:1fr}.journey-unit>i{transform:rotate(90deg);text-align:center}.screen-row article{min-height:auto}.market-participants,.market-execution{grid-template-columns:1fr}.market-arrows{height:50px;text-align:center}.ai-context,.case-pair{grid-template-columns:1fr}.context-bridge{transform:rotate(90deg);text-align:center}.case-connection{writing-mode:horizontal-tb;justify-content:center}.case-connection i{width:100px;height:1px}}
-  @media(prefers-reduced-motion:reduce){.specific-diagram *{animation:none!important}}
-  .specific-diagram { overflow-wrap: anywhere; }
-  .market-participants span,.market-execution span { border-radius: 6px; }
-  @media(max-width:1000px){ .ai-context { grid-template-columns: minmax(0,1fr); min-height:0; } .context-bridge{ transform:rotate(90deg);text-align:center } }
-  @media(max-width:700px){ .market-reference { padding: 12px; } .market-participants,.market-execution { display:flex;justify-content:center;flex-wrap:wrap;gap:5px; } .market-participants span,.market-execution span{padding:6px;} .market-arrows{height:auto;padding:8px 0 0;} .market-execution{margin-top:0} .assistant-grid article{padding:12px;flex-direction:column;gap:8px;text-align:center;min-height:0} }
-  @media(max-width:420px){ .surface-columns,.provider-grid,.external-row { grid-template-columns:1fr } .provider-grid article{min-height:0} .surface-columns b{margin-top:8px} }
+  .illustration { width:100%; max-width:620px; margin:auto; }
+  svg { display:block; width:100%; height:auto; }
+  @media(prefers-reduced-motion:no-preference){
+    .crossing { animation:cross 4s linear; }
+    .slab { animation:rise .7s ease-out backwards; }
+    .pulse { animation:light 1.6s 2 ease-in-out; }
+    .illustration :global(.vessel) { animation:float 2.2s 2 ease-in-out; }
+    @keyframes cross { from{stroke-dashoffset:240} }
+    @keyframes rise { from{translate:0 24px;opacity:0} }
+    @keyframes light { 50%{opacity:.18} }
+    @keyframes float { 50%{transform:translateY(-5px)} }
+  }
 </style>

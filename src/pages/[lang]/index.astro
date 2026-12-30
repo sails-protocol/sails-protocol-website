@@ -1,5 +1,13 @@
 ---
+import Seascape from '../../components/Seascape.astro';
+import TradeRoute from '../../components/TradeRoute.astro';
+import Fleet from '../../components/Fleet.astro';
+import AudiencePaths from '../../components/AudiencePaths.astro';
+import Agreement from '../../components/Agreement.astro';
 import FlowGlyph from '../../components/FlowGlyph.astro';
+import ModuleGrid from '../../components/ModuleGrid.astro';
+import SdkComposition from '../../components/SdkComposition.astro';
+import NodeArchitecture from '../../components/NodeArchitecture.astro';
 import CoordinationSea from '../../components/CoordinationSea.astro';
 import MarketIllustration from '../../components/MarketIllustration.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -18,118 +26,95 @@ const t = copy[lang] ?? copy.en;
   <main>
     <section class="hero" id="protocol">
       <div class="hero-copy">
-        <p class="eyebrow">{t.eyebrow}</p>
-        <h1>{t.title}<em>{t.protocolDescriptor}</em></h1>
-        <p class="lead">{t.bigIdea}</p>
+        <p class="eyebrow">{t.brand}</p>
+        <h1>{t.bigIdea}</h1>
+        <p class="lead">{t.definition}</p>
         <p>{t.hero}</p>
-        <div class="actions"><a href={`/${lang}/sdks/p2p-trading/`}>{t.heroPrimaryCta} ↗</a><a href="#anatomy">{t.heroSecondaryCta} ↓</a></div>
+        <div class="actions"><a href={`/${lang}/sdks/p2p-trading/`}>{t.heroPrimaryCta} →</a><a href="#how-it-works">{t.heroSecondaryCta} ↓</a></div>
       </div>
-      <CoordinationSea lang={lang} label={t.heroDiagramLabel} nodes={t.heroNodes} semantics={t.heroSemantics} />
+      <CoordinationSea lang={lang} label={t.heroDiagramLabel} nodes={t.heroNodes} />
       <div class="manifest"><span>{t.manifest[0]}</span><span>{t.manifest[1]}</span><span>{t.manifest[2]}</span><strong>{t.mantra}</strong></div>
     </section>
 
     <section class="problem">
       <p class="eyebrow">01 / {t.problemLabel}</p>
       <div class="split"><h2>{t.problemTitle}</h2><div><p>{t.problem}</p><strong>{t.coordination}</strong></div></div>
-      <div class="market-islands" role="img" aria-label={t.islandsLabel}>
-        {t.islandNames.map((name, index) => <article>
-          <div><img width="36" height="36" src={["/illustrations/vela.svg","/illustrations/mare.svg","/illustrations/grade.svg"][index]} alt=""/><b>{name}</b><i aria-hidden="true"></i></div>
-          <div class="island-surfaces">{t.islandSurfaces.map(surface => <small>{surface}</small>)}</div>
-        </article>)}
-      </div>
-      <p class="islands-caption">{t.islandsLabel}</p>
+      <Fleet isolated names={t.islandNames}/>
+      <p class="islands-caption">{t.islandSurfaces.join(' · ')}<br/>{t.islandsLabel}</p>
       <blockquote>{t.problemQuote[0]}<br/><em>{t.problemQuote[1]}</em></blockquote>
     </section>
 
-    <section class="market-participation">
+    <section class="market-participation" id="how-it-works">
       <div class="participation-copy"><p class="eyebrow">02 / {t.solutionLabel}</p><h2>{t.solutionTitle}</h2><p>{t.solutionText}</p></div>
-      <div class="participation-visual" role="img" aria-label={t.solutionDiagramLabel}>
-        <div class="open-core"><b>{t.solutionCore}</b><div>{t.solutionSemantics.map(item => <small>{item}</small>)}</div></div>
-        {t.solutionParticipants.map((name,index) => <span class={`p${index + 1}`}>{name}</span>)}
-        <svg viewBox="0 0 600 480" aria-hidden="true"><circle cx="300" cy="240" r="165"/><path d="M300 45V170M520 160 385 215M300 435V310M80 320 215 265"/></svg>
-      </div>
+      <Agreement trade lang={lang} names={t.solutionParticipants} title={t.solutionCore} steps={t.solutionSemantics} />
       <p class="coordination-boundary">{t.solutionBoundary}</p>
       <div class="participation-rule"><span>{t.solutionRule[0]}</span><strong>{t.solutionRule[1]}</strong></div>
-    </section>
-
-    <section class="anatomy" id="anatomy">
-      <div class="section-copy"><p class="eyebrow">03 / {t.anatomyLabel}</p><h2>{t.anatomyTitle}</h2><p>{t.anatomyText}</p><ul class="anatomy-principles">{t.anatomyPrinciples.map(item => <li>{item}</li>)}</ul><a href={`/${lang}/anatomy/`}>{t.anatomyLink} →</a></div>
-      <ProtocolDiagram lang={lang} />
+      <AudiencePaths lang={lang}/>
     </section>
 
     <section class="sdks" id="sdks">
-      <p class="eyebrow">04 / {t.sdkLabel}</p><div class="split"><h2>{t.sdkTitle}</h2><p>{t.sdkText}</p></div>
+      <p class="eyebrow">03 / {t.sdkLabel}</p><div class="split"><h2>{t.sdkTitle}</h2><p>{t.sdkText}</p></div>
       <div class="current-sdk">
         <div class="sdk-product-copy">
-          <div class="sdk-status-row"><span>{t.sdkStatus}</span><small>{t.sdkPackageLabel}</small></div>
+          <div class="sdk-status-row"><span>{t.sdkStatus}</span><small>{t.sdkPackageLabel} · v0.2.0</small></div>
           <code>@satsails/p2p-trading-sdk</code>
           <p class="sdk-list-label">{t.sdkCapabilitiesLabel}</p>
           <ol>{t.sdkCapabilities.map((item,index) => <li><span>0{index + 1}</span>{item}</li>)}</ol>
           <p class="sdk-list-label">{t.sdkControlLabel}</p>
           <div class="sdk-controls">{t.sdkControls.map(item => <span>✓ {item}</span>)}</div>
-          <div class="sdk-actions"><a href={`/${lang}/sdks/p2p-trading/`}>{t.sdkCta} →</a><a href={`/${lang}/developers/documentation/`}>{t.sdkDocs}</a><a href="https://github.com/alan-schramm/Sails-Protocol">{t.sdkSource} ↗</a></div>
+          <div class="sdk-actions"><a href={`/${lang}/sdks/p2p-trading/`}>{t.sdkCta} →</a><a href={`/${lang}/developers/documentation/`}>{t.sdkDocs}</a><a href="https://github.com/sails-protocol/Sails-Protocol">{t.sdkSource} ↗</a></div>
         </div>
-        <div class="p2p-product-flow" role="img" aria-label={t.sdkFlowLabel}>
-          <div class="flow-sources">{t.sdkFlowSources.map((item,index) => <span><small>0{index + 1}</small>{item}</span>)}</div>
-          <div class="flow-connector" aria-hidden="true">→</div>
-          <div class="flow-sdk"><small>SAILS</small><b>{t.sdkFlowCore}</b><div>{t.sdkFlowSteps.map(item => <span>{item}</span>)}</div></div>
-          <div class="flow-connector" aria-hidden="true">→</div>
-          <div class="flow-execution"><span>{t.sdkFlowTarget}</span>{t.sdkFlowRails.map(item => <small><b>{item[0]}</b><i>{item[1]}</i></small>)}</div>
-        </div>
+        <TradeRoute sources={t.sdkFlowSources} stages={t.sdkFlowSteps} title={t.sdkFlowCore} target={t.sdkFlowTarget} rails={t.sdkFlowRails}/>
       </div>
     </section>
 
+    <section class="reference-cases" id="case-studies">
+      <div class="cases-intro"><p class="eyebrow">04 / {t.casesLabel}</p><h2>{t.casesTitle}</h2><p>{t.casesText}</p></div>
+      <div class="case-grid">{t.cases.map((item,index) => <article>
+        {index === 1 ? <div class="case-visual product-preview"><MarketIllustration lang={lang}/></div> : <div class="case-visual wallet-preview"><Seascape scene="custody"/></div>}
+        <div class="case-copy"><div><span>0{index + 1}</span><small>{item[1]}</small></div><h3><a href={`/${lang}/case-studies/${index===1?'sails-market':'satsails-wallet'}/`}>{item[0]} →</a></h3><p>{item[2]}</p><ul>{item[3].map(point => <li>✓ {point}</li>)}</ul></div>
+      </article>)}</div>
+      <div class="cases-footer"><strong>{t.casesBoundary}</strong><a href={`/${lang}/case-studies/`}>{t.casesCta} →</a></div>
+    </section>
+
+    <section class="evidence-section" id="evidence">
+      <div class="evidence-intro"><p class="eyebrow">05 / {t.evidenceLabel}</p><h2>{t.evidenceTitle}</h2><p>{t.evidenceText}</p></div>
+      <div class="evidence-cards">{t.evidenceCards.map((item,index) => <article>
+        <div><span>0{index + 1}</span><small>{item[1]}</small></div><strong>{index===0?'MAINNET':'TESTNET'}</strong><h3>{item[0]}</h3><p>{item[3]}</p><a class="evidence-record-link" href={`/${lang}/integrations/#${['bitcoin-proof','wdk-proof','arkade-proof'][index]}`}>{lang==='pt-BR'?'Ver evidência':lang==='es'?'Ver prueba':'View evidence'} →</a>
+      </article>)}</div>
+      <p class="family-label">{t.evidenceDirectionsLabel}</p>
+      <div class="evidence-directions">{t.evidenceDirections.map(item => <article><b>{item[0]}</b><small>{item[1]}</small></article>)}</div>
+      <div class="evidence-footer"><p>{t.evidenceBoundary}</p><a href={`/${lang}/integrations/`}>{t.evidenceCta} →</a><a href={`/${lang}/safety-center/`}>Safety Center →</a></div>
+    </section>
+
+    <section class="anatomy" id="anatomy">
+      <div class="section-copy"><p class="eyebrow">06 / {t.anatomyLabel}</p><h2>{t.anatomyTitle}</h2><p>{t.anatomyText}</p><ul class="anatomy-principles">{t.anatomyPrinciples.map(item => <li>{item}</li>)}</ul><a href={`/${lang}/anatomy/`}>{t.anatomyLink} →</a></div>
+      <ProtocolDiagram lang={lang} />
+    </section>
+
     <section class="modules-family" id="modules">
-      <div class="modules-intro"><p class="eyebrow">05 / {t.compositionLabel}</p><h2>{t.compositionTitle}</h2><p>{t.compositionText}</p></div>
+      <div class="modules-intro"><p class="eyebrow">07 / {t.compositionLabel}</p><h2>{t.compositionTitle}</h2><p>{t.compositionText}</p></div>
       <div class="composition-flow">{t.compositionFlow.map((item,index) => <><article><span>0{index + 1}</span><FlowGlyph kind="modules" step={index}/><b>{item[0]}</b><small>{item[1]}</small></article>{index < t.compositionFlow.length - 1 && <i aria-hidden="true">↓</i>}</>)}</div>
       <p class="family-label">{t.modulesLabel}</p>
-      <div class="module-family-grid">{t.modules.map((m,i)=><article class:list={{primary:i===0}}><span>0{i+1}</span><small>{m[2]}</small><i class="module-icon" aria-hidden="true">{m[3]}</i><h3>{m[0]}</h3><p>{m[1]}</p></article>)}</div>
-      <div class="family-lanes">
-        <div><p class="family-label">{t.sdkFamilyLabel}</p><div class="sdk-family-row">{t.sdkFamily.map((item,index) => <article class:list={{current:index===0}}><b>{item[0]}</b><small>{item[1]}</small></article>)}</div></div>
-        <div><p class="family-label">{t.implementationLabel}</p><div class="implementation-row">{t.implementations.map((item,index) => <article class:list={{first:index===0}}><b>{item[0]}</b><small>{item[1]}</small></article>)}</div></div>
-      </div>
+      <ModuleGrid lang={lang}/>
+      <a class="surface-link" href={`/${lang}/modules/`}>{lang==='pt-BR'?'Conhecer todos os módulos':lang==='es'?'Conoce todos los módulos':'Explore all modules'} →</a>
+      <SdkComposition lang={lang}/>
       <p class="composition-principle">{t.compositionPrinciple}</p>
       <div class="module-rule">{t.compositionRule.map((item,index) => <><span>{item}</span>{index < t.compositionRule.length - 1 && <b>≠</b>}</>)}</div>
     </section>
 
     <section class="protocol-surface extension-home" id="open-extension">
-      <div class="surface-intro"><p class="eyebrow">06 / {t.extensionLabel}</p><h2>{t.extensionTitle}</h2><p>{t.extensionText}</p></div>
-      <div class="extension-home-visual" role="img" aria-label={t.extensionTitle}>
-        <div class="extension-home-core"><img class="brand-symbol" src="/brand/sails-simbolo-cor-escuro.svg" alt="" /><small>SAILS PROTOCOL</small><b>SEMANTIC KERNEL</b></div>
+      <div class="surface-intro"><p class="eyebrow">08 / {t.extensionLabel}</p><h2>{t.extensionTitle}</h2><p>{t.extensionText}</p></div>
+      <div class="extension-scene">
+        <div><Seascape scene="extension"/><b>Open Extension</b></div>
         <div class="extension-home-facets">{t.extensionFacets.map((item,index) => <article><span>0{index + 1}</span><div><b>{item[0]}</b><small>{item[1]}</small></div></article>)}</div>
       </div>
       <a class="surface-link" href={`/${lang}/developers/open-extension/`}>{t.extensionCta} →</a>
     </section>
 
     <section class="protocol-surface node-home" id="sails-node">
-      <div class="surface-intro"><p class="eyebrow">07 / {t.nodeLabel}</p><h2>{t.nodeTitle}</h2><p>{t.nodeText}</p></div>
-      <div class="node-home-flow" role="img" aria-label={t.nodeTitle}>{t.nodeFlow.map((item,index) => <article><span>0{index + 1}</span><FlowGlyph kind="node" step={index}/><b>{item[0]}</b><small>{item[1]}</small></article>)}</div>
-      <div class="node-home-models">{t.nodeModels.map((item,index) => <article class:list={{documented:index===0}}><span>{item[0]}</span><b>{item[1]}</b></article>)}</div>
-      <a class="surface-link" href={`/${lang}/products/sails-node/`}>{t.nodeCta} →</a>
-    </section>
-
-    <section class="evidence-section" id="evidence">
-      <div class="evidence-intro"><p class="eyebrow">08 / {t.evidenceLabel}</p><h2>{t.evidenceTitle}</h2><p>{t.evidenceText}</p></div>
-      <div class="evidence-cards">{t.evidenceCards.map((item,index) => <article>
-        <div><span>0{index + 1}</span><small>{item[1]}</small></div><strong>{item[2]}</strong><h3>{item[0]}</h3><p>{item[3]}</p>
-      </article>)}</div>
-      <p class="family-label">{t.evidenceDirectionsLabel}</p>
-      <div class="evidence-directions">{t.evidenceDirections.map(item => <article><b>{item[0]}</b><small>{item[1]}</small></article>)}</div>
-      <div class="evidence-footer"><p>{t.evidenceBoundary}</p><a href={`/${lang}/integrations/`}>{t.evidenceCta} →</a></div>
-    </section>
-
-    <section class="reference-cases" id="case-studies">
-      <div class="cases-intro"><p class="eyebrow">09 / {t.casesLabel}</p><h2>{t.casesTitle}</h2><p>{t.casesText}</p></div>
-      <div class="case-grid">{t.cases.map((item,index) => <article>
-        {index === 1 ? <div class="case-visual product-preview"><MarketIllustration lang={lang}/></div> : <div class:list={['case-visual', `case-visual-${index + 1}`]} aria-hidden="true">
-          <div class="case-window"><span></span><span></span><span></span></div>
-          <div class="case-mark"><i></i><i></i></div>
-          <div class="case-lines"><span></span><span></span><span></span></div>
-          <div class="case-flow"><i></i><i></i><i></i></div>
-        </div>}
-        <div class="case-copy"><div><span>0{index + 1}</span><small>{item[1]}</small></div><h3>{index===1 ? <a href={`/${lang}/products/sails-market/`}>{item[0]} ↗</a> : item[0]}</h3><p>{item[2]}</p><ul>{item[3].map(point => <li>✓ {point}</li>)}</ul></div>
-      </article>)}</div>
-      <div class="cases-footer"><strong>{t.casesBoundary}</strong><a href={`/${lang}/case-studies/`}>{t.casesCta} →</a></div>
+      <div class="surface-intro"><p class="eyebrow">09 / {t.nodeLabel}</p><h2>{lang==='pt-BR'?'Execute o protocolo na sua própria infraestrutura.':lang==='es'?'Ejecuta el protocolo en tu propia infraestructura.':'Run the protocol on your own infrastructure.'}</h2><p>{lang==='pt-BR'?'O Sails Node processa solicitações, aplica as regras do protocolo e registra o estado das operações.':lang==='es'?'Sails Node procesa solicitudes, aplica las reglas del protocolo y registra el estado de las operaciones.':'Sails Node processes requests, applies protocol rules and records operation state.'}</p></div>
+      <NodeArchitecture lang={lang}/>
     </section>
 
     <section class="interfaces-section" id="interfaces">
@@ -154,7 +139,7 @@ const t = copy[lang] ?? copy.en;
 
     <section class="final-cta">
       <p class="eyebrow">{t.finalLabel}</p><h2>{t.finalTitle}</h2><p>{t.finalText}</p>
-      <div class="final-routes">{t.finalRoutes.map((item,index) => <a href={index === 0 ? `/${lang}/sdks/p2p-trading/` : index === 1 ? 'https://github.com/alan-schramm/Sails-Protocol' : `/${lang}/anatomy/`}><span>0{index + 1} / {item[0]}</span><b>{item[1]}</b><small>{item[2]} →</small></a>)}</div>
+      <div class="final-routes">{t.finalRoutes.map((item,index) => <a href={index === 0 ? `/${lang}/sdks/p2p-trading/` : index === 1 ? 'https://github.com/sails-protocol/Sails-Protocol' : `/${lang}/anatomy/`}><span>0{index + 1} / {item[0]}</span><b>{item[1]}</b><small>{item[2]} →</small></a>)}</div>
     </section>
   </main>
   <SiteFooter description={t.bigIdea} />

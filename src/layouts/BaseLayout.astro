@@ -25,7 +25,6 @@ const canonical = absoluteUrl(currentPath);
         let choice;
         try {
           choice = localStorage.getItem('sails-theme');
-          root.classList.toggle('compact', localStorage.getItem('sails-rail') === 'compact');
         } catch {}
         function paint() {
           const dark = choice ? choice === 'dark' : system.matches;

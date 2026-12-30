@@ -56,13 +56,9 @@ main .hero {
 .hero .manifest { flex-wrap: wrap; padding-top: 20px; }
 .hero .manifest span { border: 0; border-radius: 5px; background: var(--control); font-size: .75rem; font-weight: 500; }
 .hero .manifest strong { font-size: .875rem; font-weight: 500; }
-.participation-visual,.market-islands article,.case-grid article,.roadmap-visual,.login-card,.inner-grid article,.module-family-grid article,.sdk-grid .sdk,.protocol-diagram { border-radius: 8px; }
+.case-grid article,.roadmap-visual,.login-card,.inner-grid article,.module-family-grid article,.sdk-grid .sdk { border-radius: 8px; }
 main .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .045em; line-height: 1.5; }
 main .split h2,main .split p { margin-top: 0; }
-main .market-islands article { padding: 16px; background: var(--canvas); }
-main .market-islands article::after { content: none; }
-main .island-surfaces { margin-top: 16px; }
-main .island-surfaces small { background: var(--surface); border-radius: 6px; }
 main .inner-hero h1,.p2p-hero h1,.login-intro h1 { margin: 10px 0 16px; line-height: 1.15; }
 main .inner-hero > p:last-of-type { font-size: 1.0625rem; }
 main .inner-grid,main .module-family-grid,main .sdk-grid { border: 0; gap: 12px; }
@@ -89,18 +85,35 @@ main .inner-statement a,main .final-routes a { border-color: var(--line); border
 
 .case-grid .product-preview { display: grid; align-items: center; padding: 16px; height: auto; min-height: 310px; background: var(--elevated); }
 .case-grid .case-copy h3 a:hover { color: var(--orange); }
-main .market-islands article b { font-size: .875rem; }
-main .specific-diagram { border-radius: 8px; }
 .page-maturity { max-width:100%; border-radius:6px; overflow-wrap:anywhere; }
 .milestone { overflow-wrap:anywhere; }
-.liquidity-network i { width: 44%; }
 .node-home-flow article, .composition-flow article { border-radius:8px; }
 .case-grid .case-visual { min-height: 330px; }
 .case-grid > article { overflow: hidden; }
-.case-grid .case-window { box-shadow: 0 4px 18px #0001; }
 main :is(.surface-intro,.modules-intro,.interfaces-intro,.cases-intro,.participation-copy,.evidence-intro,.flow-heading) { row-gap: 12px; align-items: start; }
 main :is(.surface-intro,.modules-intro,.interfaces-intro,.cases-intro,.participation-copy,.evidence-intro,.flow-heading) > :is(p,h2) { margin-block: 0; }
 main .node-home-flow { border:0; gap:12px; }
 main .node-home-flow article { border: 1px solid var(--line); min-width:0; overflow-wrap:anywhere; }
 main .node-home-flow article:not(:last-child)::after { right:-20px; }
 @media (max-width:700px) { main .node-home-flow article:not(:last-child)::after { right:50%; bottom:-20px; } }
+
+html:root { scroll-padding-top:100px; }
+.evidence-record-link { display:inline-flex; align-items:center; min-height:44px; color:var(--blue); font-size:.875rem; font-weight:500; }
+.evidence-record-link:hover { text-decoration:underline; }
+main .hero { padding-block:clamp(48px,7vw,100px) 30px; row-gap:clamp(36px,6vw,76px); }
+main .hero-copy h1 { font-size:clamp(2rem,4.1vw,3.65rem); }
+main .hero-copy h1 em { font-size:clamp(1.25rem,2vw,1.75rem); }
+main .hero-copy > p:last-of-type { font-size:1rem; }
+.problem .fleet { margin-top:30px; }
+main .islands-caption { font-size:.875rem; line-height:1.8; }
+main .coordination-boundary { margin-top:34px; }
+.extension-scene { display:grid; grid-template-columns: .8fr 1.2fr; gap:var(--space); align-items:center; margin-top:32px; }
+.extension-scene > div:first-child,.liquidity-art { text-align:center; }
+.extension-home-facets { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.case-grid .wallet-preview { display:grid; place-items:center; background:var(--elevated); padding:20px; }
+.p2p-flow .trade-journey,.current-sdk { margin-top:28px; border-radius:14px; border:1px solid var(--line); overflow:hidden; }
+main .roadmap-visual { grid-template-columns: minmax(160px,22%) 1fr; background:var(--surface); }
+@media(max-width:960px){ .extension-scene,main .roadmap-visual { grid-template-columns:1fr; } .extension-scene svg,main .roadmap-visual svg { max-width:300px; } }
+@media(max-width:600px){ main .hero-copy > p:last-of-type { font-size:.9375rem; } main .hero { row-gap:18px; } .extension-home-facets article { padding:16px; } }
+
+@media (min-width:701px) and (max-width:1050px) { .portal-sidebar nav .portal-nav-item.active { font-size:0; gap:0; } }

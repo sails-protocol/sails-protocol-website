@@ -1,0 +1,41 @@
+---
+import type {Locale} from '../i18n/content';
+import Fleet from './Fleet.astro';
+interface Props { trade?:boolean; lang:Locale; names:readonly string[]; steps:readonly string[]; title:string }
+const {trade=false,lang,names,steps,title}=Astro.props;
+const [example,...notes]=trade ? {
+  'pt-BR':['Exemplo ilustrativo · sem fundos reais','Uma pessoa quer comprar bitcoin com moeda local.','A carteira encontra uma oferta que aceita o meio de pagamento escolhido.','As partes combinam preço, valor e prazo.','O vendedor assina a transação que bloqueia o BTC em garantia.','O vendedor confere o pagamento fora do Sails. As partes autorizam a liberação do BTC.','As partes podem conferir o registro da operação e a transação na rede.'],
+  en:['Illustration · no real funds','A buyer wants to pay for bitcoin in local currency.','Their wallet finds an offer that accepts their payment method.','Both sides agree on price, amount and deadline.','The seller signs a transaction to lock BTC in escrow.','The seller checks payment outside Sails. Both parties authorize the release of BTC.','The parties can check the trade record and the transaction on the network.'],
+  es:['Ejemplo ilustrativo · sin fondos reales','Una persona quiere comprar bitcoin con moneda local.','La billetera encuentra una oferta que acepta el método de pago elegido.','Las partes acuerdan precio, importe y plazo.','El vendedor firma la transacción que bloquea los BTC en garantía.','El vendedor verifica el pago fuera de Sails. Las partes autorizan la liberación de los BTC.','Las partes pueden verificar el registro de la operación y la transacción en la red.']
+}[lang] : {
+  'pt-BR':['Exemplo de negociação','Uma pessoa oferece BTC por uma stablecoin.','Cada participante define quem pode aprovar a operação.','As partes combinam valor, rede e prazo.','As partes verificam os comprovantes da liquidação externa.','As aplicações registram o desfecho acordado.'],
+  en:['Example trade','A person offers BTC in exchange for a stablecoin.','Each participant defines who can approve the trade.','Both sides agree on amount, network and deadline.','The parties check evidence of external settlement.','The applications record the agreed outcome.'],
+  es:['Ejemplo de operación','Una persona ofrece BTC a cambio de una stablecoin.','Cada participante define quién puede aprobar la operación.','Las partes acuerdan importe, red y plazo.','Las partes verifican los comprobantes de la liquidación externa.','Las aplicaciones registran el resultado acordado.']
+}[lang];
+---
+<div class="agreement">
+  <Fleet names={names}/>
+  <div class="heading"><strong>{title}</strong><span>{example}</span></div>
+  <ol style={`--steps:${steps.length}`}>{steps.map((step,i)=><li><b>{trade ? step : step.toLowerCase()}</b><p>{notes[i]}</p></li>)}</ol>
+</div>
+<style>
+  .agreement { max-width:1120px; margin:36px auto 0; container-type:inline-size; }
+  .heading { margin-top:38px; display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; font-size:.875rem; }
+  .heading span { color:var(--muted); }
+  ol { padding:0; display:grid; grid-template-columns:repeat(var(--steps),minmax(0,1fr)); list-style:none; margin:18px 0; }
+  li { position:relative; padding:24px 24px 0 0; }
+  li::before { content:''; position:absolute; inset:0 0 auto; height:2px; background:var(--line); }
+  li::after { content:''; position:absolute; left:0; top:-4px; width:10px; height:10px; background:var(--blue); border-radius:50%; }
+  li:last-child::after { background:var(--primary); }
+  li:last-child { padding-right:0; }
+  b { display:inline-block; font-size:1rem; }
+  b::first-letter { text-transform:uppercase; }
+  li p { font-size:.875rem; color:var(--muted); margin:6px 0 0; }
+  @container(max-width:920px) {
+    ol { grid-template-columns:1fr; }
+    li { padding:0 0 18px 24px; }
+    li::before { width:2px; height:100%; top:10px; left:4px; }
+    li:last-child::before { display:none; }
+    li::after { top:6px; }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import type {Locale} from '../i18n/content';
+import {localize} from '../i18n/pages';
+import {resource} from '../i18n/resources';
+interface Props {lang:Locale}
+const {lang}=Astro.props;
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+---
+<section class="guide-body gen2-architecture" id="gen2">
+  <p class="eyebrow">OpenSettlement · Bitcoin</p>
+  <h2>{t(['Gen-2 inside the P2P Trading SDK','Gen-2 dentro do P2P Trading SDK','Gen-2 dentro del P2P Trading SDK'])}</h2>
+  <p>{t(['Gen-2 is the Bitcoin escrow mechanism in the multi-asset Sails SDK. Sails Market and integrating wallets share the same package and coordinate trades, escrow and signing requests through it.','O Gen-2 é o mecanismo de escrow Bitcoin do SDK multiativo do Sails. O Sails Market e as carteiras integradoras utilizam o mesmo pacote para coordenar negociações, escrow e pedidos de assinatura.','Gen-2 es el mecanismo de escrow de Bitcoin del SDK multiactivo de Sails. Sails Market y las billeteras integradoras utilizan el mismo paquete para coordinar operaciones, escrow y solicitudes de firma.'])}</p>
+  <div class="gen2-map">
+    <div class="clients"><b>Sails Market</b><b>{t(['Integrating wallets','Carteiras integradoras','Billeteras integradoras'])}</b></div>
+    <div class="connector" aria-hidden="true">↓</div>
+    <div class="sdk-box"><strong>@satsails/p2p-trading-sdk</strong><small>{t(['Multi-asset SDK','SDK multiativo','SDK multiactivo'])}</small><div class="modules"><span>OpenP2P</span><span>OpenIdentity</span><span>OpenLiquidity</span></div><div class="settlement"><b>OpenSettlement</b><div class="gen2"><span>Bitcoin escrow · Gen-2</span><code>client.settlement.gen2</code></div></div></div>
+    <div class="connector">{t(['Signing requests ↕ signatures','Pedidos de assinatura ↕ assinaturas','Solicitudes de firma ↕ firmas'])}</div>
+    <div class="signer"><b>{t(['Independent signer','Assinador independente','Firmante independiente'])}</b><small>{t(['Keys and authorization remain with the participant','Chaves e autorização permanecem com o participante','Claves y autorización permanecen con el participante'])}</small></div>
+  </div>
+  <div class="maturity"><div><span>{t(['Code','Código','Código'])}</span><b>main</b></div><div><span>{t(['npm release with Gen-2','Publicação npm com Gen-2','Publicación npm con Gen-2'])}</span><b>{t(['Pending','Pendente','Pendiente'])}</b></div><div><span>{t(['External validation','Homologação externa','Validación externa'])}</span><b>{t(['Pending','Pendente','Pendiente'])}</b></div></div>
+  <a href={resource('gen2',lang).url}>{resource('gen2',lang).name} ↗</a>
+</section>
+<style>
+  .gen2-architecture>p:not(.eyebrow){max-width:76ch;color:var(--muted);line-height:1.65}
+  .gen2-map {max-width:760px;margin:28px auto;text-align:center}
+  .clients,.modules {display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .clients b,.signer {border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:18px;flex:1}
+  .connector {padding:12px;color:var(--blue);font-size:.85rem}
+  .sdk-box {border:1px solid var(--blue);border-radius:14px;padding:20px;background:var(--surface);text-align:left}
+  .sdk-box>strong {display:block;font-size:1.1rem;overflow-wrap:anywhere}
+  small {display:block;color:var(--muted);margin:5px 0 16px}
+  .modules {justify-content:start;margin-top:16px}
+  .modules span {padding:8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:.85rem}
+  .settlement {margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:10px}
+  .gen2 {background:var(--canvas);border:1px solid var(--orange);border-radius:8px;margin-top:10px;padding:14px;display:grid;gap:8px}
+  .gen2 code {color:var(--orange);overflow-wrap:anywhere}
+  .signer small {margin-bottom:0}
+  .maturity {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 14px}
+  .maturity div {border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px}
+  .maturity span {color:var(--muted);font-size:.85rem}
+  .maturity b {color:var(--orange)}
+  .maturity div:first-child b {color:var(--blue)}
+  a {color:var(--blue);display:inline-flex;min-height:44px;align-items:center}
+  @media(max-width:600px){.maturity {grid-template-columns:1fr}.sdk-box {padding:14px}.clients {gap:8px}.clients b{font-size:.875rem;padding:12px}}
+</style>

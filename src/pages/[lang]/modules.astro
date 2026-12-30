@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import ModuleIcon from '../../components/ModuleIcon.astro';
+import {modulesFor} from '../../i18n/modules';
+import {locales,type Locale} from '../../i18n/content';
+import {localize} from '../../i18n/pages';
+import '../../styles/guide.css';
+export function getStaticPaths(){return locales.map(lang=>({params:{lang}}))}
+const lang=Astro.params.lang as Locale;
+const modules=modulesFor(lang);
+const t=(v:Parameters<typeof localize>[0])=>localize(v,lang);
+const title=t(['Open modules','Módulos abertos','Módulos abiertos']);
+const description=t(['A modular architecture for economic coordination. Each module defines a responsibility that can be combined through shared protocol semantics.','Uma arquitetura modular para coordenação econômica. Cada módulo define uma responsabilidade que pode ser combinada por meio das semânticas compartilhadas do protocolo.','Una arquitectura modular para la coordinación económica. Cada módulo define una responsabilidad que puede combinarse mediante las semánticas compartidas del protocolo.']);
+---
+<BaseLayout lang={lang} title={title+' | Sails Protocol'} description={description}>
+  <SiteHeader lang={lang} path="modules"/>
+  <main class="guide module-directory">
+    <section class="directory-heading">
+      <p class="eyebrow">Sails Protocol</p>
+      <h1>{title}</h1><p class="guide-intro">{description}</p>
+      <div class="guide-links"><a href={`/${lang}/anatomy/`}>{t(['Explore the anatomy','Explorar a anatomia','Explorar la anatomía'])} →</a><a href={`/${lang}/#modules`}>{t(['Protocol overview','Visão geral do protocolo','Visión general del protocolo'])} →</a></div>
+    </section>
+    <section class="guide-body module-details" aria-label={title}>
+      {modules.map(module=><article id={module.id}>
+        <div class="module-detail-icon"><ModuleIcon name={module.name}/></div>
+        <div><h2>{module.name}</h2><p class="module-summary">{module.summary}</p><p>{module.description}</p>
+        {module.name==='OpenSettlement'&&<a href={`/${lang}/sdks/p2p-trading/#gen2`}>{t(['Bitcoin escrow · Gen-2','Escrow Bitcoin · Gen-2','Escrow Bitcoin · Gen-2'])} →</a>}</div>
+      </article>)}
+    </section>
+  </main>
+  <SiteFooter/>
+</BaseLayout>
+<style>
+.directory-heading {padding-block:clamp(36px,5vw,72px)}
+.directory-heading h1 {font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.045em;margin:12px 0 18px}
+.module-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space)}
+.module-details article {display:grid;grid-template-columns:48px 1fr;gap:16px;border-top:1px solid var(--line);padding:24px 0;scroll-margin-top:108px}
+.module-details article:target {border-color:var(--orange)}
+.module-detail-icon {width:44px;height:44px;color:var(--muted)}
+.module-details h2 {font-size:1.25rem;margin:0;overflow-wrap:anywhere}
+.module-details p {font-size:.95rem;line-height:1.6;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.module-details .module-summary {font-weight:600;color:var(--text);margin-top:4px}
+.module-details a {color:var(--blue);display:inline-flex;align-items:center;min-height:44px;margin-top:8px}
+@media(max-width:760px){.module-details {grid-template-columns:1fr}.module-details article {grid-template-columns:38px 1fr;gap:12px}.module-detail-icon{width:36px;height:36px}.module-detail-icon :global(svg){width:36px;height:36px}}
+</style>
